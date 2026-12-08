@@ -13,17 +13,26 @@ use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\QuizStudent;
 use App\Models\User;
+use App\Services\AttemptLifecycleService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\URL;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Tests\TestCase;
 
 /**
  * Create a minimal submitted attempt that can be reused across access-control and export scenarios.
+ *
+ * @return array{User, Quiz, QuizAttempt}
  */
 function makeQuizAttemptForAuthorization(): array
 {
+    /** @var User $owner */
     $owner = User::factory()->create([
         'role' => 'teacher',
     ]);
@@ -89,6 +98,7 @@ function makeQuizAttemptForAuthorization(): array
 }
 
 it('allows the quiz creator to view quiz attempts index', function () {
+    /** @var TestCase $this */
     [$owner, $quiz] = makeQuizAttemptForAuthorization();
 
     $this->actingAs($owner)
@@ -97,8 +107,10 @@ it('allows the quiz creator to view quiz attempts index', function () {
 });
 
 it('allows the admin to view another users quiz attempts index', function () {
+    /** @var TestCase $this */
     [, $quiz] = makeQuizAttemptForAuthorization();
 
+    /** @var User $admin */
     $admin = User::factory()->create([
         'role' => 'admin',
     ]);
@@ -109,8 +121,10 @@ it('allows the admin to view another users quiz attempts index', function () {
 });
 
 it('returns 403 when another teacher tries to view quiz attempts index', function () {
+    /** @var TestCase $this */
     [, $quiz] = makeQuizAttemptForAuthorization();
 
+    /** @var User $otherTeacher */
     $otherTeacher = User::factory()->create([
         'role' => 'teacher',
     ]);
@@ -121,6 +135,8 @@ it('returns 403 when another teacher tries to view quiz attempts index', functio
 });
 
 it('lists registered students by student code to avoid decrypt-and-sort in memory', function () {
+    /** @var TestCase $this */
+    /** @var User $owner */
     $owner = User::factory()->create([
         'role' => 'teacher',
     ]);
@@ -187,6 +203,7 @@ it('lists registered students by student code to avoid decrypt-and-sort in memor
 });
 
 it('renders the guest link and copy action as one responsive accessible control', function () {
+    /** @var TestCase $this */
     [$owner, $quiz] = makeQuizAttemptForAuthorization();
 
     $quiz->update([
@@ -205,6 +222,8 @@ it('renders the guest link and copy action as one responsive accessible control'
 });
 
 it('downloads a signed public pool invitation with the exact shared link shown on screen', function () {
+    /** @var TestCase $this */
+    /** @var User $owner */
     $owner = User::factory()->create([
         'role' => 'teacher',
         'max_students_per_quiz' => 30,
@@ -260,6 +279,7 @@ it('downloads a signed public pool invitation with the exact shared link shown o
         ->assertHeader('content-type', 'application/pdf')
         ->assertDownload('quiz_invitation_'.$quiz->id.'.pdf');
 
+    /** @var User $otherTeacher */
     $otherTeacher = User::factory()->create(['role' => 'teacher']);
 
     $this->actingAs($otherTeacher)
@@ -268,6 +288,7 @@ it('downloads a signed public pool invitation with the exact shared link shown o
 });
 
 it('rejects public pool invitation PDFs for unsigned inactive or incompatible quizzes', function () {
+    /** @var TestCase $this */
     [$owner, $quiz] = makeQuizAttemptForAuthorization();
 
     $unsignedUrl = route('quiz_attempts.public_pool_invitation_pdf', [
@@ -307,6 +328,7 @@ it('rejects public pool invitation PDFs for unsigned inactive or incompatible qu
 
 it('renders localized invitation details without participant data', function () {
     [$owner, $quiz] = makeQuizAttemptForAuthorization();
+    $owner->update(['name' => "Teacher O'Connor"]);
     $quiz->load('creator');
     $publicUrl = 'https://example.test/public/invitation?signature=safe';
     $expiresAt = now()->addDay();
@@ -324,7 +346,7 @@ it('renders localized invitation details without participant data', function () 
     expect($normalizedHtml)
         ->toContain(__('public_pool_invitation.document_title'))
         ->toContain($quiz->title)
-        ->toContain($owner->name)
+        ->toContain(e($owner->name))
         ->toContain($publicUrl)
         ->toContain('data:image/svg+xml;base64,')
         ->not->toContain('student_code')
@@ -332,8 +354,10 @@ it('renders localized invitation details without participant data', function () 
 });
 
 it('generates pre-registered exam slots with unique codes and independent attempt limits', function () {
+    /** @var TestCase $this */
     App::setLocale('en');
 
+    /** @var User $owner */
     $owner = User::factory()->create([
         'role' => 'teacher',
         'max_students_per_quiz' => 3,
@@ -444,6 +468,8 @@ it('generates pre-registered exam slots with unique codes and independent attemp
 });
 
 it('limits manual student registrations to five attempts even when resume is disabled', function () {
+    /** @var TestCase $this */
+    /** @var User $owner */
     $owner = User::factory()->create([
         'role' => 'teacher',
     ]);
@@ -488,6 +514,8 @@ it('limits manual student registrations to five attempts even when resume is dis
 });
 
 it('rejects imported students that use the reserved guest code', function () {
+    /** @var TestCase $this */
+    /** @var User $owner */
     $owner = User::factory()->create([
         'role' => 'teacher',
     ]);
@@ -535,6 +563,7 @@ CSV;
 });
 
 it('allows the quiz creator to download an attempt pdf', function () {
+    /** @var TestCase $this */
     [$owner, $quiz, $attempt] = makeQuizAttemptForAuthorization();
 
     $this->actingAs($owner)
@@ -543,6 +572,7 @@ it('allows the quiz creator to download an attempt pdf', function () {
 });
 
 it('allows the quiz creator to download a student info pdf', function () {
+    /** @var TestCase $this */
     [$owner, $quiz] = makeQuizAttemptForAuthorization();
 
     QuizStudent::create([
@@ -559,8 +589,10 @@ it('allows the quiz creator to download a student info pdf', function () {
 });
 
 it('returns 403 when another teacher tries to download an attempt pdf', function () {
+    /** @var TestCase $this */
     [, $quiz, $attempt] = makeQuizAttemptForAuthorization();
 
+    /** @var User $otherTeacher */
     $otherTeacher = User::factory()->create([
         'role' => 'teacher',
     ]);
@@ -570,7 +602,67 @@ it('returns 403 when another teacher tries to download an attempt pdf', function
         ->assertForbidden();
 });
 
+it('writes quiz and participant text as literal cells in both XLSX exports', function () {
+    /** @var TestCase $this */
+    [$owner, $quiz, $attempt] = makeQuizAttemptForAuthorization();
+    $quiz->update(['title' => '=1+1']);
+    $quiz->questions()->update(['text' => '=2+2']);
+    $attempt->update(['student_name' => '=3+3', 'student_code' => '0012']);
+
+    $this->actingAs($owner);
+
+    foreach ([
+        ['quiz_attempts.export_excel', ['=1+1', '=3+3', '0012'], 'C'],
+        ['quiz_attempts.question_stats_export', ['=2+2'], 'A'],
+    ] as [$routeName, $textCells, $numericCell]) {
+        $readerBinder = Cell::getValueBinder();
+        $response = $this->get(route($routeName, $quiz))->assertOk();
+        Cell::setValueBinder($readerBinder);
+        $download = $response->baseResponse;
+        if (! $download instanceof BinaryFileResponse) {
+            $this->fail('Expected an XLSX file download.');
+        }
+
+        $workbook = IOFactory::load($download->getFile()->getPathname());
+        $sheet = $workbook->getActiveSheet();
+
+        $cellsByValue = collect($sheet->getCellCollection()->getCoordinates())
+            ->map(fn (string $coordinate) => $sheet->getCell($coordinate))
+            ->keyBy(fn ($cell) => (string) $cell->getValue());
+
+        foreach ($textCells as $value) {
+            expect($cellsByValue->has($value))->toBeTrue($routeName.' is missing an expected value');
+            expect($cellsByValue->get($value)->getDataType())->toBe(DataType::TYPE_STRING);
+        }
+
+        expect($sheet->getCell($numericCell.$sheet->getHighestDataRow())->getDataType())->toBe(DataType::TYPE_NUMERIC);
+        $workbook->disconnectWorksheets();
+    }
+});
+
+it('keeps the first terminal state when a stale attempt is submitted again', function () {
+    [, $quiz, $attempt] = makeQuizAttemptForAuthorization();
+    $quiz->update(['has_timer' => true]);
+    $attempt->update([
+        'status' => QuizAttempt::STATUS_IN_PROGRESS,
+        'expires_at' => now()->subSecond(),
+        'submitted_at' => null,
+        'finalized_at' => null,
+    ]);
+    $staleAttempt = $attempt->fresh();
+    $lifecycle = app(AttemptLifecycleService::class);
+
+    $expired = $lifecycle->submit($attempt, $quiz);
+    $duplicate = $lifecycle->submit($staleAttempt, $quiz);
+
+    expect($expired->status)->toBe(QuizAttempt::STATUS_EXPIRED)
+        ->and($duplicate->status)->toBe(QuizAttempt::STATUS_EXPIRED)
+        ->and($duplicate->finalized_at->equalTo($expired->finalized_at))->toBeTrue()
+        ->and($duplicate->score)->toBe($expired->score);
+});
+
 it('exports question stats with localized headings', function () {
+    /** @var TestCase $this */
     [$owner, $quiz] = makeQuizAttemptForAuthorization();
 
     // Freeze time so the generated export filename becomes deterministic in the assertion below.
@@ -599,6 +691,7 @@ it('exports question stats with localized headings', function () {
 });
 
 it('returns 404 when the attempt does not belong to the quiz route segment', function () {
+    /** @var TestCase $this */
     [$owner, $quiz] = makeQuizAttemptForAuthorization();
     [, , $foreignAttempt] = makeQuizAttemptForAuthorization();
 
@@ -608,6 +701,8 @@ it('returns 404 when the attempt does not belong to the quiz route segment', fun
 });
 
 it('shows correct wrong and unanswered counts for question stats', function () {
+    /** @var TestCase $this */
+    /** @var User $owner */
     $owner = User::factory()->create([
         'role' => 'teacher',
     ]);
@@ -718,6 +813,8 @@ it('shows correct wrong and unanswered counts for question stats', function () {
 });
 
 it('counts unanswered only for attempts that actually included the question in random quizzes', function () {
+    /** @var TestCase $this */
+    /** @var User $owner */
     $owner = User::factory()->create([
         'role' => 'teacher',
     ]);
@@ -839,6 +936,7 @@ it('counts unanswered only for attempts that actually included the question in r
 });
 
 it('allows public certificate verification through a signed url with minimized details', function () {
+    /** @var TestCase $this */
     [, $quiz, $attempt] = makeQuizAttemptForAuthorization();
     $quiz->update(['is_certificate_verification_enabled' => true]);
 
@@ -853,6 +951,7 @@ it('allows public certificate verification through a signed url with minimized d
 });
 
 it('blocks public certificate verification when the quiz disables it', function () {
+    /** @var TestCase $this */
     [, , $attempt] = makeQuizAttemptForAuthorization();
 
     $signedUrl = URL::temporarySignedRoute('quiz_attempts.verify', now()->addMinutes(30), ['attempt' => $attempt->id]);
@@ -861,6 +960,7 @@ it('blocks public certificate verification when the quiz disables it', function 
         ->assertNotFound();
 });
 it('hides certificate verification details when no signature is provided', function () {
+    /** @var TestCase $this */
     [$owner, , $attempt] = makeQuizAttemptForAuthorization();
 
     $this->get(route('quiz_attempts.verify', ['attempt' => $attempt->id]))
@@ -873,6 +973,7 @@ it('hides certificate verification details when no signature is provided', funct
 });
 
 it('uses the persisted question order for result exports when randomized attempts include unanswered questions', function () {
+    /** @var User $owner */
     $owner = User::factory()->create([
         'role' => 'teacher',
     ]);
@@ -965,6 +1066,8 @@ it('uses the persisted question order for result exports when randomized attempt
 });
 
 it('abandons an existing attempt before creating a fresh one when resume is disabled', function () {
+    /** @var TestCase $this */
+    /** @var User $owner */
     $owner = User::factory()->create([
         'role' => 'teacher',
     ]);
@@ -1056,6 +1159,7 @@ it('shows a retry link for failed private student attempts when attempts remain'
     Carbon::setTestNow('2026-03-25 12:00:00');
 
     try {
+        /** @var User $owner */
         $owner = User::factory()->create([
             'role' => 'teacher',
         ]);

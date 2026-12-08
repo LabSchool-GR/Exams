@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  UPGRADE_BASE_TAG: v2.2.0
+  UPGRADE_BASE_TAG: v2.2.1
 
 jobs:
   verify-release:

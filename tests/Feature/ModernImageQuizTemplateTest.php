@@ -9,6 +9,7 @@ use App\Models\QuizTemplate;
 use App\Models\User;
 use Database\Seeders\QuizTemplateSeeder;
 use Illuminate\Support\Collection;
+use Tests\TestCase;
 
 function renderModernImageQuestion(array $answerTexts, ?string $image = null, int $correctAnswersCount = 1): string
 {
@@ -199,10 +200,15 @@ test('question templates compose the background veil and image in one paint laye
 
     expect($modernTheme)
         ->toContain("=== 'question' ? 'scroll' : 'fixed'")
+        ->toContain("=== 'question')")
+        ->toContain('linear-gradient(145deg, rgba(238, 243, 247, 0.64), rgba(238, 243, 247, 0.86)),')
+        ->toContain('background-position: center, left top, right bottom, center, center;')
         ->not->toContain('body::before');
 });
 
 test('the internal shared image layer cannot be registered as a selectable template', function () {
+    /** @var TestCase $this */
+    /** @var User $admin */
     $admin = User::factory()->create(['role' => 'admin']);
 
     $response = $this

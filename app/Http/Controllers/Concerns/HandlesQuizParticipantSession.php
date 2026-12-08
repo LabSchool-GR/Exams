@@ -12,6 +12,13 @@ use Illuminate\View\View;
 
 trait HandlesQuizParticipantSession
 {
+    private function guestDeadlineHasPassed(Quiz $quiz): bool
+    {
+        return $quiz->has_timer
+            && Session::has('quiz_end_time')
+            && now()->timestamp >= (int) Session::get('quiz_end_time');
+    }
+
     private function ensureQuizRouteToken(Quiz $quiz): string
     {
         if (Session::get('quiz_route_quiz_id') !== $quiz->id || ! Session::has('quiz_route_token')) {
@@ -41,6 +48,7 @@ trait HandlesQuizParticipantSession
             'public_anonymous_pool_active',
             'public_anonymous_pool_reservation_id',
             'public_anonymous_pool_slot_code',
+            'public_anonymous_pool_result_id',
             'current_question_index',
             'quiz_route_quiz_id',
             'quiz_route_token',

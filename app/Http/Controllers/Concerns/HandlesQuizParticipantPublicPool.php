@@ -192,9 +192,9 @@ trait HandlesQuizParticipantPublicPool
 
     private function persistPublicAnonymousPoolSubmission(Quiz $quiz): ?QuizAttempt
     {
-        $reservation = $this->currentPublicAnonymousPoolReservation($quiz);
+        $reservationId = (int) Session::get('public_anonymous_pool_reservation_id');
 
-        if (! $reservation) {
+        if (! $reservationId) {
             return null;
         }
 
@@ -206,13 +206,29 @@ trait HandlesQuizParticipantPublicPool
 
         return DB::transaction(function () use (
             $quiz,
-            $reservation,
+            $reservationId,
             $questionOrder,
             $guestAnswers,
             $answerOrderMap,
             $skippedQuestions,
             $currentQuestionIndex
         ) {
+            // Match the lock order used when claiming an anonymous pool slot.
+            Quiz::query()->lockForUpdate()->findOrFail($quiz->id);
+
+            $reservation = QuizAnonymousPoolReservation::query()
+                ->where('quiz_id', $quiz->id)
+                ->lockForUpdate()
+                ->find($reservationId);
+
+            if (! $reservation) {
+                return $this->completedPublicAnonymousPoolAttempt($quiz, $reservationId);
+            }
+
+            if (! $reservation->expires_at?->isFuture()) {
+                return null;
+            }
+
             $student = QuizStudent::create([
                 'quiz_id' => $quiz->id,
                 'student_code' => $reservation->slot_code,
@@ -223,7 +239,7 @@ trait HandlesQuizParticipantPublicPool
                 'access_token_hash' => QuizStudent::generateLinkTokenHash(),
             ]);
 
-            $attempt = $quiz->attempts()->create([
+            $attempt = $quiz->attempts()->make([
                 'quiz_student_id' => $student->id,
                 'student_code' => $student->student_code,
                 'student_name' => $student->student_name,
@@ -235,6 +251,8 @@ trait HandlesQuizParticipantPublicPool
                 'skipped_question_ids' => $skippedQuestions,
                 'current_question_index' => max($currentQuestionIndex, count($questionOrder)),
             ]);
+            $attempt->public_pool_reservation_id = $reservation->id;
+            $attempt->save();
 
             foreach ($guestAnswers as $questionId => $answerIds) {
                 $question = $quiz->questions()->with('answers')->find((int) $questionId);
@@ -260,15 +278,27 @@ trait HandlesQuizParticipantPublicPool
         });
     }
 
+    private function completedPublicAnonymousPoolAttempt(Quiz $quiz, int $reservationId): ?QuizAttempt
+    {
+        return $quiz->attempts()->where('public_pool_reservation_id', $reservationId)->first();
+    }
+
     private function ensurePublicAnonymousPoolReservationIsActive(Quiz $quiz): ?RedirectResponse
     {
         if (! $this->sessionUsesPublicAnonymousPool($quiz)) {
             return null;
         }
 
+        $reservationId = (int) Session::get('public_anonymous_pool_reservation_id');
         $reservation = $this->currentPublicAnonymousPoolReservation($quiz);
 
         if (! $reservation) {
+            if ($reservationId && ($attempt = $this->completedPublicAnonymousPoolAttempt($quiz, $reservationId))) {
+                $this->restorePublicPoolResult($attempt);
+
+                return redirect()->route('quiz.end', ['quizKey' => $this->ensureQuizRouteToken($quiz)]);
+            }
+
             $this->resetQuizRuntimeState();
 
             return redirect()->route('quiz.join')
@@ -279,5 +309,17 @@ trait HandlesQuizParticipantPublicPool
         Session::put('student_name', __('controllers.anonymous_student_name'));
 
         return null;
+    }
+
+    private function restorePublicPoolResult(QuizAttempt $attempt): void
+    {
+        Session::put('student_code', $attempt->student_code);
+        Session::put('student_name', $attempt->student_name);
+        Session::forget([
+            'public_anonymous_pool_reservation_id',
+            'public_anonymous_pool_slot_code',
+            'public_anonymous_pool_active',
+        ]);
+        $this->syncSessionFromAttempt($attempt);
     }
 }

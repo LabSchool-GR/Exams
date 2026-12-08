@@ -48,10 +48,10 @@ Route::view('/about', 'about')->name('about');
 // Public quiz links are still signed so they can be shared safely with specific audiences.
 Route::get('/public/{quiz}', [QuizParticipantController::class, 'publicStart'])
     ->middleware('signed')
-    ->name('quizzes.public.start');
+    ->name('quizzes.public.start')->block();
 Route::get('/student/{student}', [QuizParticipantController::class, 'studentLink'])
     ->middleware('signed')
-    ->name('quizzes.student.link');
+    ->name('quizzes.student.link')->block();
 
 // Teacher and admin back-office routes require both authentication and verified email addresses.
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -158,20 +158,21 @@ Route::prefix('quiz')->name('quiz.')->group(function () {
     Route::get('/session-conflict', [QuizParticipantController::class, 'showSessionConflict'])->name('session_conflict');
     Route::post('/join', [QuizParticipantController::class, 'validateQuizCode'])
         ->middleware('throttle:'.config('security.throttle.quiz_code_attempts', '10,1'))
-        ->name('validate_code');
+        ->name('validate_code')->block();
     Route::get('/join/student', [QuizParticipantController::class, 'showStudentForm'])->name('join_student');
     Route::post('/join/student', [QuizParticipantController::class, 'validateStudentCode'])
         ->middleware('throttle:'.config('security.throttle.student_code_attempts', '5,1'))
-        ->name('validate_student');
-    Route::get('/start', [QuizParticipantController::class, 'start'])->name('start');
-    Route::get('/{quizKey}/start-question', [QuizParticipantController::class, 'startQuestion'])->name('start_question');
-    Route::get('/{quizKey}/question/{questionKey}', [QuizParticipantController::class, 'showQuestion'])->name('question');
-    Route::post('/{quizKey}/question/{questionKey}/submit', [QuizParticipantController::class, 'submitAnswer'])->name('submit_answer');
-    Route::post('/{quizKey}/question/{questionKey}/skip', [QuizParticipantController::class, 'skipQuestion'])->name('skip_question');
-    Route::get('/{quizKey}/question/{currentQuestionKey}/next', [QuizParticipantController::class, 'nextQuestion'])->name('next_question');
-    Route::post('/{quizKey}/submit', [QuizParticipantController::class, 'submitFinal'])->name('submit_final');
-    Route::get('/{quizKey}/end', [QuizParticipantController::class, 'endQuiz'])->name('end');
-    Route::post('/force-submit', [QuizAttemptController::class, 'forceSubmit'])->name('force_submit');
+        ->name('validate_student')->block();
+    // Serialize runtime requests that read or write the same participant session.
+    Route::get('/start', [QuizParticipantController::class, 'start'])->name('start')->block();
+    Route::get('/{quizKey}/start-question', [QuizParticipantController::class, 'startQuestion'])->name('start_question')->block();
+    Route::get('/{quizKey}/question/{questionKey}', [QuizParticipantController::class, 'showQuestion'])->name('question')->block();
+    Route::post('/{quizKey}/question/{questionKey}/submit', [QuizParticipantController::class, 'submitAnswer'])->name('submit_answer')->block();
+    Route::post('/{quizKey}/question/{questionKey}/skip', [QuizParticipantController::class, 'skipQuestion'])->name('skip_question')->block();
+    Route::get('/{quizKey}/question/{currentQuestionKey}/next', [QuizParticipantController::class, 'nextQuestion'])->name('next_question')->block();
+    Route::post('/{quizKey}/submit', [QuizParticipantController::class, 'submitFinal'])->name('submit_final')->block();
+    Route::get('/{quizKey}/end', [QuizParticipantController::class, 'endQuiz'])->name('end')->block();
+    Route::post('/force-submit', [QuizAttemptController::class, 'forceSubmit'])->name('force_submit')->block();
 });
 
 // Keep framework auth routes in a dedicated file so application routes stay readable.

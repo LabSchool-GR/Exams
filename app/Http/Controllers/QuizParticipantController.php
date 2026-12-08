@@ -7,6 +7,7 @@ use App\Http\Controllers\Concerns\HandlesQuizParticipantPublicPool;
 use App\Http\Controllers\Concerns\HandlesQuizParticipantSession;
 use App\Mail\QuizSuccessNotificationMail;
 use App\Models\Category;
+use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\QuizAttemptAnswer;
@@ -442,31 +443,42 @@ class QuizParticipantController extends Controller
         $attemptId = Session::get('attempt_id');
         $questionOrder = Session::get('question_order');
 
-        if ($attemptId !== 'guest') {
-            $attempt = QuizAttempt::find($attemptId);
-            if (! $attempt) {
-                return redirect()->route('quiz.join')->with('error', __('join.attempt_not_found'));
+        if ($attemptId === 'guest') {
+            if ($this->guestDeadlineHasPassed($quiz)) {
+                return redirect()->route('quiz.end', ['quizKey' => $this->ensureQuizRouteToken($quiz)]);
             }
 
+            if ($redirect = $this->enforceCurrentQuestion($quiz, $question, $questionOrder)) {
+                return $redirect;
+            }
+
+            $this->advanceAttemptQuestionIndex(null, $question->id, true);
+
+            return $this->redirectToCurrentQuestionOrEnd($quiz, $questionOrder);
+        }
+
+        $attempt = QuizAttempt::find($attemptId);
+        if (! $attempt || (int) $attempt->quiz_id !== (int) $quiz->id) {
+            return redirect()->route('quiz.join')->with('error', __('join.attempt_not_found'));
+        }
+
+        return $this->attemptLifecycle->withLockedAttempt($attempt, function (QuizAttempt $attempt) use ($quiz, $question): RedirectResponse {
             $attempt = $this->attemptLifecycle->expireIfNeeded($attempt, $quiz);
             $this->syncSessionFromAttempt($attempt);
+            $questionOrder = Session::get('question_order', []);
 
             if (! $attempt->isInProgress()) {
                 return redirect()->route('quiz.end', ['quizKey' => $this->ensureQuizRouteToken($quiz)]);
             }
-        }
 
-        if ($redirect = $this->enforceCurrentQuestion($quiz, $question, $questionOrder)) {
-            return $redirect;
-        }
+            if ($redirect = $this->enforceCurrentQuestion($quiz, $question, $questionOrder)) {
+                return $redirect;
+            }
 
-        if ($attemptId === 'guest') {
-            $this->advanceAttemptQuestionIndex(null, $question->id, true);
-        } else {
             $this->advanceAttemptQuestionIndex($attempt, $question->id, true);
-        }
 
-        return $this->redirectToCurrentQuestionOrEnd($quiz, Session::get('question_order', []));
+            return $this->redirectToCurrentQuestionOrEnd($quiz, $questionOrder);
+        });
     }
 
     /**
@@ -497,10 +509,8 @@ class QuizParticipantController extends Controller
         $attemptId = Session::get('attempt_id');
         $questionOrder = Session::get('question_order');
 
-        if ($attemptId === 'guest' && $quiz->has_timer && Session::has('quiz_end_time')) {
-            if (now()->timestamp >= Session::get('quiz_end_time')) {
-                return redirect()->route('quiz.end', ['quizKey' => $this->ensureQuizRouteToken($quiz)]);
-            }
+        if ($attemptId === 'guest' && $this->guestDeadlineHasPassed($quiz)) {
+            return redirect()->route('quiz.end', ['quizKey' => $this->ensureQuizRouteToken($quiz)]);
         }
 
         $request->validate([
@@ -549,44 +559,43 @@ class QuizParticipantController extends Controller
             return $this->redirectToCurrentQuestionOrEnd($quiz, Session::get('question_order', []));
         }
 
-        $attempt = QuizAttempt::find($attemptId);
-        if (! $attempt) {
+        return $this->recordRegisteredAnswer($quiz, $question, $selectedAnswers);
+    }
+
+    private function recordRegisteredAnswer(Quiz $quiz, Question $question, array $selectedAnswers, bool $final = false): RedirectResponse
+    {
+        $attempt = QuizAttempt::find(Session::get('attempt_id'));
+        if (! $attempt || (int) $attempt->quiz_id !== (int) $quiz->id) {
             return redirect()->route('quiz.join')->with('error', __('join.attempt_not_found'));
         }
 
-        $attempt = $this->attemptLifecycle->expireIfNeeded($attempt, $quiz);
-        $this->syncSessionFromAttempt($attempt);
-        $questionOrder = Session::get('question_order', []);
+        return $this->attemptLifecycle->withLockedAttempt(
+            $attempt,
+            function (QuizAttempt $attempt) use ($quiz, $question, $selectedAnswers, $final): RedirectResponse {
+                $attempt = $this->attemptLifecycle->expireIfNeeded($attempt, $quiz);
+                $this->syncSessionFromAttempt($attempt);
+                $questionOrder = Session::get('question_order', []);
 
-        if (! $attempt->isInProgress()) {
-            return redirect()->route('quiz.end', ['quizKey' => $this->ensureQuizRouteToken($quiz)]);
-        }
+                if (! $attempt->isInProgress()) {
+                    return redirect()->route('quiz.end', ['quizKey' => $this->ensureQuizRouteToken($quiz)]);
+                }
 
-        if ($redirect = $this->enforceCurrentQuestion($quiz, $question, $questionOrder)) {
-            return $redirect;
-        }
+                if ($redirect = $this->enforceCurrentQuestion($quiz, $question, $questionOrder)) {
+                    return $redirect;
+                }
 
-        QuizAttemptAnswer::where('attempt_id', $attempt->id)
-            ->where('question_id', $question->id)
-            ->delete();
+                $this->attemptLifecycle->replaceAnswers($attempt, $question, $selectedAnswers);
+                $attempt = $this->advanceAttemptQuestionIndex($attempt, $question->id);
 
-        foreach ($selectedAnswers as $answerId) {
-            $isCorrect = $question->answers()
-                ->where('id', $answerId)
-                ->where('is_correct', true)
-                ->exists();
+                if ($final) {
+                    $this->syncSessionFromAttempt($this->attemptLifecycle->submit($attempt, $quiz));
 
-            QuizAttemptAnswer::create([
-                'attempt_id' => $attempt->id,
-                'question_id' => $question->id,
-                'answer_id' => $answerId,
-                'is_correct' => $isCorrect,
-            ]);
-        }
+                    return redirect()->route('quiz.end', ['quizKey' => $this->ensureQuizRouteToken($quiz)]);
+                }
 
-        $this->advanceAttemptQuestionIndex($attempt, $question->id);
-
-        return $this->redirectToCurrentQuestionOrEnd($quiz, Session::get('question_order', []));
+                return $this->redirectToCurrentQuestionOrEnd($quiz, $questionOrder);
+            }
+        );
     }
 
     /**
@@ -820,6 +829,10 @@ class QuizParticipantController extends Controller
             return $quiz;
         }
 
+        if (Session::has('public_anonymous_pool_result_id')) {
+            return redirect()->route('quiz.end', ['quizKey' => $quizKey]);
+        }
+
         if (! Session::has('attempt_id') || ! Session::has('question_order')) {
             return redirect()->route('quiz.join')->with('error', __('join.no_session'));
         }
@@ -836,9 +849,10 @@ class QuizParticipantController extends Controller
 
         $attemptId = Session::get('attempt_id');
         $questionOrder = Session::get('question_order', []);
+        $acceptAnswer = $attemptId !== 'guest' || ! $this->guestDeadlineHasPassed($quiz);
 
         if ($this->sessionUsesLearningMode($quiz)) {
-            if ($request->filled('current_question_key') && $request->has('answer_id')) {
+            if ($acceptAnswer && $request->filled('current_question_key') && $request->has('answer_id')) {
                 $question = $this->resolveQuestionFromRoute((string) $request->string('current_question_key'), $quiz);
                 if ($redirect = $this->enforceCurrentQuestion($quiz, $question, $questionOrder)) {
                     return $redirect;
@@ -875,9 +889,9 @@ class QuizParticipantController extends Controller
             return redirect()->route('quiz.end', ['quizKey' => $this->ensureQuizRouteToken($quiz)]);
         }
 
-        if ($request->filled('current_question_key') && $request->has('answer_id')) {
+        if ($acceptAnswer && $request->filled('current_question_key') && $request->has('answer_id')) {
             $question = $this->resolveQuestionFromRoute((string) $request->string('current_question_key'), $quiz);
-            if ($redirect = $this->enforceCurrentQuestion($quiz, $question, $questionOrder)) {
+            if ($attemptId === 'guest' && ($redirect = $this->enforceCurrentQuestion($quiz, $question, $questionOrder))) {
                 return $redirect;
             }
 
@@ -906,37 +920,7 @@ class QuizParticipantController extends Controller
                 Session::put('guest_answered', array_values(array_unique(array_merge(Session::get('guest_answered', []), [$question->id]))));
                 $this->advanceAttemptQuestionIndex(null, $question->id);
             } else {
-                $attempt = QuizAttempt::find($attemptId);
-                if (! $attempt) {
-                    return redirect()->route('quiz.join')->with('error', __('join.attempt_not_found'));
-                }
-
-                $attempt = $this->attemptLifecycle->expireIfNeeded($attempt, $quiz);
-                $this->syncSessionFromAttempt($attempt);
-
-                if (! $attempt->isInProgress()) {
-                    return redirect()->route('quiz.end', ['quizKey' => $this->ensureQuizRouteToken($quiz)]);
-                }
-
-                QuizAttemptAnswer::where('attempt_id', $attempt->id)
-                    ->where('question_id', $question->id)
-                    ->delete();
-
-                foreach ($selectedAnswers as $answerId) {
-                    $isCorrect = $question->answers()
-                        ->where('id', $answerId)
-                        ->where('is_correct', true)
-                        ->exists();
-
-                    QuizAttemptAnswer::create([
-                        'attempt_id' => $attempt->id,
-                        'question_id' => $question->id,
-                        'answer_id' => $answerId,
-                        'is_correct' => $isCorrect,
-                    ]);
-                }
-
-                $this->advanceAttemptQuestionIndex($attempt, $question->id);
+                return $this->recordRegisteredAnswer($quiz, $question, $selectedAnswers, final: true);
             }
         }
 
@@ -951,15 +935,7 @@ class QuizParticipantController extends Controller
                         ->with('error', __('join.public_pool_slot_expired'));
                 }
 
-                Session::put('attempt_id', $persistedAttempt->id);
-                Session::put('student_code', $persistedAttempt->student_code);
-                Session::put('student_name', $persistedAttempt->student_name);
-                Session::forget([
-                    'public_anonymous_pool_reservation_id',
-                    'public_anonymous_pool_slot_code',
-                    'public_anonymous_pool_active',
-                ]);
-                $this->syncSessionFromAttempt($persistedAttempt);
+                $this->restorePublicPoolResult($persistedAttempt);
 
                 return redirect()->route('quiz.end', ['quizKey' => $this->ensureQuizRouteToken($quiz)]);
             }
@@ -990,7 +966,8 @@ class QuizParticipantController extends Controller
      */
     public function endQuiz(string $quizKey): View|RedirectResponse
     {
-        if (! Session::has('attempt_id')) {
+        $resultId = Session::get('public_anonymous_pool_result_id');
+        if (! Session::has('attempt_id') && ! $resultId) {
             return redirect()->route('quiz.join')->with('error', __('join.no_session'));
         }
 
@@ -1000,6 +977,17 @@ class QuizParticipantController extends Controller
         }
 
         App::setLocale($quiz->resolvedLocale(config('app.locale')));
+
+        if ($resultId) {
+            $completed = $quiz->attempts()->find($resultId);
+            if (! $completed) {
+                $this->resetQuizRuntimeState();
+
+                return redirect()->route('quiz.join')->with('error', __('join.attempt_not_found'));
+            }
+
+            $this->syncSessionFromAttempt($completed);
+        }
 
         $attemptId = Session::get('attempt_id');
         $questionOrder = Session::get('question_order', []);
@@ -1020,15 +1008,7 @@ class QuizParticipantController extends Controller
                     ->with('error', __('join.public_pool_slot_expired'));
             }
 
-            Session::put('attempt_id', $persistedAttempt->id);
-            Session::put('student_code', $persistedAttempt->student_code);
-            Session::put('student_name', $persistedAttempt->student_name);
-            Session::forget([
-                'public_anonymous_pool_reservation_id',
-                'public_anonymous_pool_slot_code',
-                'public_anonymous_pool_active',
-            ]);
-            $this->syncSessionFromAttempt($persistedAttempt);
+            $this->restorePublicPoolResult($persistedAttempt);
             $attemptId = $persistedAttempt->id;
         }
 
@@ -1131,7 +1111,8 @@ class QuizParticipantController extends Controller
         $scorePercentage = (float) $attempt->score;
 
         if (
-            $scorePercentage >= $quiz->pass_percentage
+            ! $resultId
+            && $scorePercentage >= $quiz->pass_percentage
             && $quiz->shouldNotifyCreatorOnPass()
             && $quiz->creator?->email
         ) {
@@ -1144,6 +1125,10 @@ class QuizParticipantController extends Controller
             } catch (\Exception $e) {
                 // Ignore mail delivery issues in the participant flow.
             }
+        }
+
+        if ($attempt->public_pool_reservation_id !== null) {
+            Session::put('public_anonymous_pool_result_id', $attempt->id);
         }
 
         Session::forget([

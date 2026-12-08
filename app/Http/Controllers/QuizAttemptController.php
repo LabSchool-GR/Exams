@@ -10,6 +10,7 @@
 namespace App\Http\Controllers;
 
 use App\Exports\QuizAttemptsExport;
+use App\Exports\TextValueBinder;
 use App\Http\Controllers\Concerns\AuthorizesQuizOwnership;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
@@ -32,6 +33,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Facades\Excel;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
@@ -1012,7 +1014,7 @@ class QuizAttemptController extends Controller
         $filename = 'quiz_stats_'.now()->format('Ymd_His').'.xlsx';
 
         return Excel::download(
-            new class($stats) implements FromCollection, WithHeadings
+            new class($stats) extends TextValueBinder implements FromCollection, WithCustomValueBinder, WithHeadings
             {
                 protected Collection $stats;
 

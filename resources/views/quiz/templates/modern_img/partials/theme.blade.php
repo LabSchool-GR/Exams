@@ -22,6 +22,9 @@ body {
     min-height: 100dvh;
     color: var(--modern-ink);
     background-image:
+        @if(($templateScreen ?? '') === 'question')
+        linear-gradient(145deg, rgba(238, 243, 247, 0.64), rgba(238, 243, 247, 0.86)),
+        @endif
         radial-gradient(circle at 8% 8%, rgba(23, 107, 112, 0.1), transparent 30rem),
         radial-gradient(circle at 92% 90%, rgba(91, 123, 145, 0.1), transparent 32rem),
         linear-gradient(145deg, rgba(238, 243, 247, 0.72), rgba(238, 243, 247, 0.88)),
@@ -31,9 +34,14 @@ body {
             url('{{ asset('storage/bg-quiz.jpg') }}');
         @endif
     background-color: var(--modern-canvas);
+    @if(($templateScreen ?? '') === 'question')
+    background-position: center, left top, right bottom, center, center;
+    background-size: cover, auto, auto, cover, cover;
+    @else
     background-position: left top, right bottom, center, center;
-    background-repeat: no-repeat;
     background-size: auto, auto, cover, cover;
+    @endif
+    background-repeat: no-repeat;
     background-attachment: {{ ($templateScreen ?? '') === 'question' ? 'scroll' : 'fixed' }};
     font-family: Figtree, "Segoe UI", sans-serif;
 }

@@ -11,11 +11,12 @@ namespace App\Exports;
 
 use App\Models\Quiz;
 use Maatwebsite\Excel\Concerns\FromArray;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Events\BeforeSheet;
 
-class QuizAttemptsExport implements FromArray, WithEvents, WithHeadings
+class QuizAttemptsExport extends TextValueBinder implements FromArray, WithCustomValueBinder, WithEvents, WithHeadings
 {
     protected Quiz $quiz;
 
