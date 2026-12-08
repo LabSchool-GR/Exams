@@ -986,7 +986,7 @@ it('prevents browser caching of participant question pages', function () {
         ->toContain('private');
 });
 
-it('stores public anonymous pool results only after final submission and enforces the teacher quota', function () {
+it('stores public anonymous pool results only after final submission and enforces the teacher quota', function (bool $timed) {
     /** @var TestCase $this */
     $owner = User::factory()->create([
         'role' => 'teacher',
@@ -1009,7 +1009,7 @@ it('stores public anonymous pool results only after final submission and enforce
         'is_random_answers_order' => false,
         'show_answer_numbering' => false,
         'allow_guest' => false,
-        'has_timer' => false,
+        'has_timer' => $timed,
         'allow_resume' => false,
         'pass_percentage' => 50,
         'question_view' => 'default',
@@ -1039,6 +1039,16 @@ it('stores public anonymous pool results only after final submission and enforce
         'is_correct' => false,
     ]);
 
+    if ($timed) {
+        $lastQuestion = $quiz->questions()->create([
+            'text' => 'Last timed question',
+            'correct_answers_count' => 1,
+            'order' => 2,
+        ]);
+        $lastAnswer = $lastQuestion->answers()->create(['text' => 'Correct', 'is_correct' => true]);
+        $lastQuestion->answers()->create(['text' => 'Wrong', 'is_correct' => false]);
+    }
+
     $this->get($quiz->publicAccessUrl(now()->addMinutes(30)))
         ->assertRedirect(route('quiz.start'));
 
@@ -1055,19 +1065,45 @@ it('stores public anonymous pool results only after final submission and enforce
 
     $questionKey = array_key_first(session('question_route_map', []));
 
+    $lastQuestionKey = array_key_last(session('question_route_map', []));
+    $endUrl = route('quiz.end', ['quizKey' => $quizKey]);
+    $finalUrl = route('quiz.submit_final', ['quizKey' => $quizKey]);
+
     $this->post(route('quiz.submit_answer', [
         'quizKey' => $quizKey,
         'questionKey' => $questionKey,
     ]), [
         'current_question_key' => $questionKey,
         'answer_id' => [$correctAnswer->id],
-    ])->assertRedirect(route('quiz.end', ['quizKey' => $quizKey]));
+    ])->assertRedirect($timed
+        ? route('quiz.question', ['quizKey' => $quizKey, 'questionKey' => $lastQuestionKey])
+        : $endUrl);
 
     expect(QuizStudent::query()->where('quiz_id', $quiz->id)->count())->toBe(0)
         ->and(QuizAttempt::query()->where('quiz_id', $quiz->id)->count())->toBe(0);
 
-    $this->get(route('quiz.end', ['quizKey' => $quizKey]))
-        ->assertOk();
+    $reservationId = session('public_anonymous_pool_reservation_id');
+
+    if ($timed) {
+        $this->travel(600)->seconds();
+        $this->post($finalUrl, [
+            'current_question_key' => $lastQuestionKey,
+            'answer_id' => [$lastAnswer->id],
+        ])->assertRedirect($endUrl);
+    }
+
+    $this->get($endUrl)->assertOk();
+    $this->post($finalUrl)->assertRedirect($endUrl);
+    $this->get($endUrl)->assertOk();
+
+    session()->forget('public_anonymous_pool_result_id');
+    $this->withSession([
+        'attempt_id' => 'guest',
+        'question_order' => [$question->id],
+        'public_anonymous_pool_reservation_id' => $reservationId,
+        'public_anonymous_pool_active' => true,
+    ])->post($finalUrl)->assertRedirect($endUrl);
+    $this->get($endUrl)->assertOk();
 
     $student = QuizStudent::query()->where('quiz_id', $quiz->id)->first();
     $attempt = QuizAttempt::query()->where('quiz_id', $quiz->id)->first();
@@ -1079,7 +1115,9 @@ it('stores public anonymous pool results only after final submission and enforce
         ->and($attempt)->not->toBeNull()
         ->and($attempt->quiz_student_id)->toBe($student->id)
         ->and($attempt->status)->toBe(QuizAttempt::STATUS_SUBMITTED)
-        ->and((float) $attempt->score)->toBe(100.0)
+        ->and((float) $attempt->score)->toBe($timed ? 50.0 : 100.0)
+        ->and($attempt->public_pool_reservation_id)->toBe($reservationId)
+        ->and($quiz->attempts()->count())->toBe(1)
         ->and($attempt->answers()->count())->toBe(1)
         ->and(QuizAnonymousPoolReservation::query()->where('quiz_id', $quiz->id)->count())->toBe(0);
 
@@ -1097,7 +1135,7 @@ it('stores public anonymous pool results only after final submission and enforce
 
     expect(QuizAnonymousPoolReservation::query()->where('quiz_id', $quiz->id)->count())->toBe(0)
         ->and(QuizStudent::query()->where('quiz_id', $quiz->id)->count())->toBe(1);
-});
+})->with(['untimed' => false, 'deadline reached' => true]);
 
 it('drops abandoned public anonymous pool sessions without persisting participants', function () {
     /** @var TestCase $this */

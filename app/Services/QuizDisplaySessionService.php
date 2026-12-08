@@ -12,7 +12,6 @@ namespace App\Services;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
-use App\Models\QuizAttemptAnswer;
 use App\Models\QuizDisplaySession;
 use App\Models\QuizStudent;
 use Illuminate\Support\Collection;
@@ -126,6 +125,16 @@ class QuizDisplaySessionService
 
     public function syncAnswerSelection(QuizDisplaySession $displaySession, array $selectedAnswerIds): QuizDisplaySession
     {
+        $attempt = $displaySession->attempt()->firstOrFail();
+
+        return $this->attemptLifecycle->withLockedAttempt(
+            $attempt,
+            fn () => $this->syncAnswerSelectionWhileLocked($displaySession, $selectedAnswerIds)
+        );
+    }
+
+    private function syncAnswerSelectionWhileLocked(QuizDisplaySession $displaySession, array $selectedAnswerIds): QuizDisplaySession
+    {
         $displaySession = $this->normalizeSessionState($displaySession);
         $attempt = $displaySession->attempt()->with(['quiz.questions.answers', 'answers'])->firstOrFail();
 
@@ -148,26 +157,7 @@ class QuizDisplaySessionService
             throw new \RuntimeException(__('display.invalid_selection'));
         }
 
-        DB::transaction(function () use ($attempt, $question, $filteredIds): void {
-            $attempt->answers()
-                ->where('question_id', $question->id)
-                ->delete();
-
-            foreach ($filteredIds as $answerId) {
-                $answer = $question->answers->firstWhere('id', $answerId);
-
-                if (! $answer) {
-                    continue;
-                }
-
-                QuizAttemptAnswer::create([
-                    'attempt_id' => $attempt->id,
-                    'question_id' => $question->id,
-                    'answer_id' => $answerId,
-                    'is_correct' => (bool) $answer->is_correct,
-                ]);
-            }
-        });
+        $this->attemptLifecycle->replaceAnswers($attempt, $question, $filteredIds);
 
         $displaySession->update([
             'status' => QuizDisplaySession::STATUS_ACTIVE,
@@ -179,6 +169,16 @@ class QuizDisplaySessionService
     }
 
     public function navigate(QuizDisplaySession $displaySession, string $direction): QuizDisplaySession
+    {
+        $attempt = $displaySession->attempt()->firstOrFail();
+
+        return $this->attemptLifecycle->withLockedAttempt(
+            $attempt,
+            fn () => $this->navigateWhileLocked($displaySession, $direction)
+        );
+    }
+
+    private function navigateWhileLocked(QuizDisplaySession $displaySession, string $direction): QuizDisplaySession
     {
         $displaySession = $this->normalizeSessionState($displaySession);
         $runtime = $this->runtimeContext($displaySession, false);
@@ -233,6 +233,16 @@ class QuizDisplaySessionService
 
     public function submit(QuizDisplaySession $displaySession): QuizDisplaySession
     {
+        $attempt = $displaySession->attempt()->firstOrFail();
+
+        return $this->attemptLifecycle->withLockedAttempt(
+            $attempt,
+            fn () => $this->submitWhileLocked($displaySession)
+        );
+    }
+
+    private function submitWhileLocked(QuizDisplaySession $displaySession): QuizDisplaySession
+    {
         $displaySession = $this->normalizeSessionState($displaySession);
         $runtime = $this->runtimeContext($displaySession, false);
         $attempt = $runtime['attempt'];
@@ -249,11 +259,13 @@ class QuizDisplaySessionService
             }
         }
 
-        $this->attemptLifecycle->submit($attempt, $quiz);
+        $attempt = $this->attemptLifecycle->submit($attempt, $quiz);
 
         $displaySession->update([
-            'status' => QuizDisplaySession::STATUS_SUBMITTED,
-            'submitted_at' => now(),
+            'status' => $attempt->status === QuizAttempt::STATUS_SUBMITTED
+                ? QuizDisplaySession::STATUS_SUBMITTED
+                : QuizDisplaySession::STATUS_EXPIRED,
+            'submitted_at' => $attempt->submitted_at,
             'controller_last_seen_at' => now(),
             'state_version' => (int) $displaySession->state_version + 1,
         ]);
@@ -262,6 +274,16 @@ class QuizDisplaySessionService
     }
 
     public function terminate(QuizDisplaySession $displaySession): QuizDisplaySession
+    {
+        $attempt = $displaySession->attempt()->firstOrFail();
+
+        return $this->attemptLifecycle->withLockedAttempt(
+            $attempt,
+            fn () => $this->terminateWhileLocked($displaySession)
+        );
+    }
+
+    private function terminateWhileLocked(QuizDisplaySession $displaySession): QuizDisplaySession
     {
         $displaySession = $this->normalizeSessionState($displaySession);
         $attempt = $displaySession->attempt;
@@ -272,15 +294,7 @@ class QuizDisplaySessionService
         }
 
         if ($attempt->isInProgress()) {
-            $attempt = $this->attemptLifecycle->submit($attempt, $quiz);
-
-            if ($attempt->status === QuizAttempt::STATUS_SUBMITTED) {
-                $attempt->update([
-                    'finish_reason' => QuizAttempt::FINISH_REASON_ADMIN_TERMINATED,
-                ]);
-
-                $attempt = $attempt->fresh();
-            }
+            $attempt = $this->attemptLifecycle->submit($attempt, $quiz, QuizAttempt::FINISH_REASON_ADMIN_TERMINATED);
         }
 
         $status = match ($attempt->status) {

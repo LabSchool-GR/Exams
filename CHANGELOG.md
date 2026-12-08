@@ -26,6 +26,22 @@ The format is intentionally lightweight and release-friendly so entries can be r
 
 ## Unreleased
 
+## [v2.2.2] - 2026-12-08
+
+### Fixed
+
+- Timed quizzes reject late answers in the final submission while preserving answers accepted before the deadline.
+- Answer saves and scoring share a database lock, and repeated public anonymous submissions recover the same stored result.
+- The modern image template uses a consistent background tint across questions and the opening and results screens.
+
+### Security
+
+- XLSX exports write quiz titles, question text, participant names, and PINs as literal text.
+
+### Upgrade Notes
+
+- The incremental package upgrades v2.2.1 to v2.2.2. Run the new database migration in maintenance mode before reopening the application.
+
 ## [v2.2.1] - 2026-07-30
 
 ### Added
