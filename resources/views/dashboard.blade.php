@@ -229,24 +229,24 @@
             <div class="dashboard-resource-grid">
                 <a href="https://labschool-gr.github.io/Exams/learn.html" class="dashboard-resource-link" target="_blank" rel="noopener noreferrer">
                     <span class="dashboard-resource-link__icon">
-                        <i class="fas fa-book-open"></i>
+                        <i class="fas fa-book-open" aria-hidden="true"></i>
                     </span>
                     <span class="dashboard-resource-link__content">
-                        <strong>{{ __('dashboard.manual_teacher') }}</strong><br>
+                        <strong>{{ __('dashboard.manual_teacher') }}</strong>
                         <small>{{ __('dashboard.resource_manual_text') }}</small>
                     </span>
-                    <i class="fas fa-arrow-right"></i>
+                    <i class="fas fa-arrow-right dashboard-resource-link__arrow" aria-hidden="true"></i>
                 </a>
 
                 <a href="{{ route('feedback.create') }}" class="dashboard-resource-link">
                     <span class="dashboard-resource-link__icon">
-                        <i class="fas fa-comment-dots"></i>
+                        <i class="fas fa-comment-dots" aria-hidden="true"></i>
                     </span>
                     <span class="dashboard-resource-link__content">
-                        <strong>{{ __('dashboard.submit_feedback') }}</strong><br>
+                        <strong>{{ __('dashboard.submit_feedback') }}</strong>
                         <small>{{ __('dashboard.resource_feedback_text') }}</small>
                     </span>
-                    <i class="fas fa-arrow-right"></i>
+                    <i class="fas fa-arrow-right dashboard-resource-link__arrow" aria-hidden="true"></i>
                 </a>
             </div>
         </section>

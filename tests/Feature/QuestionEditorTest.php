@@ -79,7 +79,67 @@ it('stores a question together with its answers from the unified editor', functi
     expect($question->answers()->where('is_correct', true)->count())->toBe(1);
 });
 
-it('rejects unified question submissions without a correct answer', function () {
+it('opens a blank question form after saving and continuing from either editor', function (bool $editing) {
+    [$user, $quiz] = makeQuizForQuestionEditor();
+    $question = $editing
+        ? $quiz->questions()->create(['text' => 'Original question', 'correct_answers_count' => 1])
+        : null;
+
+    $createUrl = route('quizzes.questions.create', $quiz);
+    $editorUrl = $editing ? route('quizzes.questions.edit', [$quiz, $question]) : $createUrl;
+
+    $this->actingAs($user)->get($editorUrl)
+        ->assertOk()
+        ->assertSeeInOrder([
+            __('quizzes_cards.save'),
+            __('quizzes_cards.save_and_new_question'),
+        ]);
+
+    $payload = [
+        'text' => 'Saved before continuing',
+        'after_save' => 'new_question',
+        'answers' => [
+            ['text' => 'Option A', 'is_correct' => '1'],
+            ['text' => 'Option B', 'is_correct' => '0'],
+        ],
+    ];
+
+    $response = $editing
+        ? $this->put(route('quizzes.questions.update', [$quiz, $question]), $payload)
+        : $this->post(route('quizzes.questions.store', $quiz), $payload);
+
+    $response->assertRedirect($createUrl)->assertSessionHas('success');
+
+    $saved = $quiz->questions()->sole();
+    expect($saved->text)->toBe($payload['text'])
+        ->and($saved->answers()->count())->toBe(2);
+
+    if ($question) {
+        expect($saved->id)->toBe($question->id);
+    }
+
+    $this->get($createUrl)->assertOk()->assertDontSee($payload['text']);
+})->with([false, true]);
+
+it('saves the last available question and returns to the list when continuing would exceed the quota', function () {
+    [$user, $quiz] = makeQuizForQuestionEditor();
+    $user->update(['max_questions_per_quiz' => 1]);
+
+    $this->actingAs($user)->post(route('quizzes.questions.store', $quiz), [
+        'text' => 'Last available question',
+        'after_save' => 'new_question',
+        'answers' => [
+            ['text' => 'Option A', 'is_correct' => '1'],
+            ['text' => 'Option B', 'is_correct' => '0'],
+        ],
+    ])->assertRedirect(route('quizzes.questions.index', $quiz))
+        ->assertSessionHas('success')
+        ->assertSessionHas('error');
+
+    expect($quiz->questions()->sole()->text)->toBe('Last available question');
+});
+
+it('rejects unified question submissions without a correct answer', function (bool $continue) {
     [$user, $quiz] = makeQuizForQuestionEditor();
 
     $response = $this
@@ -87,6 +147,7 @@ it('rejects unified question submissions without a correct answer', function () 
         ->from(route('quizzes.questions.create', $quiz))
         ->post(route('quizzes.questions.store', $quiz), [
             'text' => 'Invalid question',
+            'after_save' => $continue ? 'new_question' : null,
             'answers' => [
                 ['text' => 'Option A', 'is_correct' => '0'],
                 ['text' => 'Option B', 'is_correct' => '0'],
@@ -95,10 +156,12 @@ it('rejects unified question submissions without a correct answer', function () 
 
     $response
         ->assertRedirect(route('quizzes.questions.create', $quiz))
-        ->assertSessionHasErrors('answers');
+        ->assertSessionHasErrors('answers')
+        ->assertSessionHasInput('text', 'Invalid question')
+        ->assertSessionMissing('success');
 
     expect(Question::where('quiz_id', $quiz->id)->count())->toBe(0);
-});
+})->with([false, true]);
 
 it('updates answers in place and preserves existing answer ids where possible', function () {
     [$user, $quiz] = makeQuizForQuestionEditor();
@@ -118,6 +181,23 @@ it('updates answers in place and preserves existing answer ids where possible', 
         'text' => 'Old wrong',
         'is_correct' => false,
     ]);
+
+    $editor = $this->actingAs($user)
+        ->get(route('quizzes.questions.edit', [$quiz, $question]))
+        ->assertOk()
+        ->assertSee(__('quizzes_cards.answer_yes'))
+        ->assertSee(__('quizzes_cards.answer_no'));
+
+    $document = new DOMDocument;
+    $document->loadHTML($editor->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+    $selector = new DOMXPath($document);
+
+    foreach ([$firstAnswer->id => '1', $secondAnswer->id => '0'] as $id => $expectedValue) {
+        $group = '//div[@data-answer-row][input[@type="hidden" and @value="'.$id.'"]]//input[@data-answer-correct and @type="radio"]';
+        expect($selector->query($group)->length)->toBe(2)
+            ->and($selector->query($group.'[@checked]')->length)->toBe(1)
+            ->and($selector->evaluate('string('.$group.'[@checked]/@value)'))->toBe($expectedValue);
+    }
 
     // Preserving stable answer ids avoids breaking existing attempt and reporting references.
     $response = $this

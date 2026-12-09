@@ -59,6 +59,25 @@ class QuestionController extends Controller
         return $quiz->questions()->count() < $user->max_questions_per_quiz;
     }
 
+    private function redirectAfterQuestionSave(Request $request, Quiz $quiz, string $successMessage): RedirectResponse
+    {
+        $index = redirect()->route('quizzes.questions.index', $quiz);
+
+        if ($request->input('after_save') !== 'new_question') {
+            return $index->with('success', $successMessage);
+        }
+
+        if (! $this->canAddQuestion($quiz)) {
+            return $index
+                ->with('success', $successMessage)
+                ->with('error', __('controllers.question_limit_reached'));
+        }
+
+        return redirect()
+            ->route('quizzes.questions.create', $quiz)
+            ->with('success', $successMessage);
+    }
+
     /**
      * Display all questions for a given quiz, including their answers.
      */
@@ -137,9 +156,7 @@ class QuestionController extends Controller
             $this->syncAnswers($question, $answersData);
         });
 
-        return redirect()
-            ->route('quizzes.questions.index', $quiz)
-            ->with('success', __('controllers.question_created_successfully'));
+        return $this->redirectAfterQuestionSave($request, $quiz, __('controllers.question_created_successfully'));
     }
 
     /**
@@ -189,9 +206,7 @@ class QuestionController extends Controller
             $this->syncAnswers($question, $answersData);
         });
 
-        return redirect()
-            ->route('quizzes.questions.index', $quiz)
-            ->with('success', __('controllers.question_updated_successfully'));
+        return $this->redirectAfterQuestionSave($request, $quiz, __('controllers.question_updated_successfully'));
     }
 
     /**

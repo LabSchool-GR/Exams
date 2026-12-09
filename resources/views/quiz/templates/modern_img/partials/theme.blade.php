@@ -3,11 +3,11 @@
     --modern-canvas: #eef3f7;
     --modern-surface: #ffffff;
     --modern-surface-muted: #f7f9fb;
-    --modern-ink: #182733;
+    --modern-ink: var(--exams-navy);
     --modern-muted: #607180;
-    --modern-accent: #176b70;
-    --modern-accent-strong: #0f565b;
-    --modern-accent-soft: #e8f4f3;
+    --modern-accent: var(--exams-primary);
+    --modern-accent-strong: var(--exams-primary-deep);
+    --modern-accent-soft: var(--exams-mint);
     --modern-border: #dce5e9;
     --modern-danger: #a43f52;
     --modern-warning: #8b6419;
@@ -25,7 +25,7 @@ body {
         @if(($templateScreen ?? '') === 'question')
         linear-gradient(145deg, rgba(238, 243, 247, 0.64), rgba(238, 243, 247, 0.86)),
         @endif
-        radial-gradient(circle at 8% 8%, rgba(23, 107, 112, 0.1), transparent 30rem),
+        radial-gradient(circle at 8% 8%, rgba(var(--exams-primary-rgb), 0.1), transparent 30rem),
         radial-gradient(circle at 92% 90%, rgba(91, 123, 145, 0.1), transparent 32rem),
         linear-gradient(145deg, rgba(238, 243, 247, 0.72), rgba(238, 243, 247, 0.88)),
         @if(isset($quiz) && $quiz->image)
@@ -138,7 +138,7 @@ body {
 
 .input-shell:focus-within {
     border-color: var(--modern-accent);
-    box-shadow: 0 0 0 4px rgba(23, 107, 112, 0.13);
+    box-shadow: 0 0 0 4px rgba(var(--exams-primary-rgb), 0.13);
 }
 
 .input-shell .form-control,
@@ -153,7 +153,7 @@ body {
     border: 1px solid var(--modern-accent);
     color: #ffffff;
     background: var(--modern-accent);
-    box-shadow: 0 10px 22px rgba(23, 107, 112, 0.2);
+    box-shadow: 0 10px 22px rgba(var(--exams-primary-rgb), 0.2);
 }
 
 .btn-start:hover,
@@ -203,7 +203,7 @@ body {
 .countdown-orb {
     width: 124px;
     height: 124px;
-    border: 1px solid rgba(23, 107, 112, 0.1);
+    border: 1px solid rgba(var(--exams-primary-rgb), 0.1);
     background:
         radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.98), rgba(232, 244, 243, 0.76));
     box-shadow:
@@ -214,7 +214,7 @@ body {
 
 .countdown-orb::before {
     inset: -12px;
-    background: radial-gradient(circle, rgba(23, 107, 112, 0.1), transparent 68%);
+    background: radial-gradient(circle, rgba(var(--exams-primary-rgb), 0.1), transparent 68%);
 }
 
 .countdown-ring {
@@ -230,7 +230,7 @@ body {
 .countdown-ring__progress {
     stroke: var(--modern-accent);
     stroke-width: 5;
-    filter: drop-shadow(0 2px 3px rgba(23, 107, 112, 0.18));
+    filter: drop-shadow(0 2px 3px rgba(var(--exams-primary-rgb), 0.18));
 }
 
 .countdown-core {
@@ -333,7 +333,7 @@ body {
 
 .answer-option:focus-within {
     border-color: var(--modern-accent);
-    box-shadow: 0 0 0 4px rgba(23, 107, 112, 0.13);
+    box-shadow: 0 0 0 4px rgba(var(--exams-primary-rgb), 0.13);
     outline: none;
 }
 
@@ -342,7 +342,7 @@ body {
     border-left-color: var(--modern-accent);
     color: var(--modern-ink);
     background: var(--modern-accent-soft);
-    box-shadow: 0 9px 22px rgba(23, 107, 112, 0.12);
+    box-shadow: 0 9px 22px rgba(var(--exams-primary-rgb), 0.12);
 }
 
 .answer-input {

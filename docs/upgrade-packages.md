@@ -8,18 +8,18 @@ EXAMS releases can ship two package types:
 The current supported incremental path is:
 
 ```text
-v2.2.1 -> v2.2.2
+v2.2.2 -> v2.3.0
 ```
 
 ## Package Names
 
-For `v2.2.2`, the release workflow publishes:
+For `v2.3.0`, the release workflow publishes:
 
 ```text
-labschool-exams-v2.2.2-full.zip
-labschool-exams-v2.2.2-full.zip.sha256
-labschool-exams-v2.2.1-to-v2.2.2-upgrade.zip
-labschool-exams-v2.2.1-to-v2.2.2-upgrade.zip.sha256
+labschool-exams-v2.3.0-full.zip
+labschool-exams-v2.3.0-full.zip.sha256
+labschool-exams-v2.2.2-to-v2.3.0-upgrade.zip
+labschool-exams-v2.2.2-to-v2.3.0-upgrade.zip.sha256
 update.json
 ```
 
@@ -27,7 +27,7 @@ update.json
 
 The incremental package contains:
 
-- files added, copied, renamed, or modified between `v2.2.1` and `v2.2.2`
+- files added, copied, renamed, or modified between `v2.2.2` and `v2.3.0`
 - built frontend assets under `public/build`
 - a top-level `VERSION` file for the target version
 - `upgrade-manifest.json`
@@ -55,10 +55,9 @@ php artisan down
 composer install --no-dev --prefer-dist --optimize-autoloader
 ```
 
-7. Run migrations and refresh caches:
+7. Check the migration flag, update the version, and refresh caches. Run `php artisan migrate --force` only when `requires_migrations` is true in `upgrade-manifest.json`. The v2.2.2 → v2.3.0 package needs neither Composer nor migrations. If `APP_VERSION` is already set in `.env`, change it to `2.3.0`; otherwise the packaged `VERSION` file is used.
 
 ```bash
-php artisan migrate --force
 php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache

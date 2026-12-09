@@ -12,7 +12,10 @@ use App\Models\User;
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
 
-    $response->assertStatus(200);
+    $response->assertOk()
+        ->assertSee(asset('images/logo-exams-wordmark.png'))
+        ->assertSee(asset('images/favicon-exams.svg'))
+        ->assertSee(asset('images/logo-exams-mark.png'));
 });
 
 test('users can authenticate using the login screen', function () {

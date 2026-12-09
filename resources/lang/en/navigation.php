@@ -7,6 +7,7 @@
 
 return [
     'app_name' => 'LabSchool Exams',
+    'back_to_top' => 'Back to top',
     'dashboard' => 'Home Page',
     'create_quiz' => 'Create Quiz',
     'my_quizzes' => 'My Quiz Collection',

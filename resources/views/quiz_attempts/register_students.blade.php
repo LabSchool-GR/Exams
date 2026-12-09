@@ -191,7 +191,10 @@
                             {{ $quiz->is_public_anonymous_pool_mode ? __('quizzes.public_anonymous_pool_mode_label') : __('quizzes.guest_access') }}
                         </span>
                         <h2 class="dashboard-page-header__title">{{ $quiz->is_public_anonymous_pool_mode ? __('quizzes.public_anonymous_pool_link') : __('quizzes.guest_link') }}</h2>
-                        <p class="dashboard-page-header__text">{{ $quiz->is_public_anonymous_pool_mode ? __('quizzes.public_anonymous_pool_link_hint') : __('quizzes.guest_link_hint') }}</p>
+                        <p @class([
+                            'dashboard-page-header__text',
+                            'dashboard-page-header__text--wide' => !$quiz->is_public_anonymous_pool_mode,
+                        ])>{{ $quiz->is_public_anonymous_pool_mode ? __('quizzes.public_anonymous_pool_link_hint') : __('quizzes.guest_link_hint') }}</p>
                     </div>
                 </div>
 

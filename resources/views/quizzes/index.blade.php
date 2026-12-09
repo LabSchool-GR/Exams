@@ -12,7 +12,7 @@
                 <div>
                     <span class="dashboard-section-card__eyebrow">
                         <i class="fas fa-list-alt"></i>
-                        {{ __('quizzes.index_title') }}
+                        {{ $isAdmin ? __('quizzes.admin_index_title') : __('quizzes.index_title') }}
                     </span>
                     <h1 class="dashboard-page-header__title">
                         {{ $isAdmin ? __('dashboard.all_quizzes_collection') : __('dashboard.my_active_quizzes') }}

@@ -46,7 +46,7 @@
 <div class="container d-flex justify-content-center align-items-center min-vh-100">
     <div class="card card-glass shadow-lg">
         <div class="text-center mb-4">
-            <h2 class="text-primary fw-bold mb-3">
+            <h2 class="exams-page-title text-primary fw-bold mb-3">
                 <i class="fas fa-exclamation-triangle me-2"></i>{{ __('join.active_quiz_conflict_title') }}
             </h2>
             <p class="text-muted mb-0">{{ __('join.active_quiz_conflict_message') }}</p>

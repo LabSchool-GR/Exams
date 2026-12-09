@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  UPGRADE_BASE_TAG: v2.2.1
+  UPGRADE_BASE_TAG: v2.2.2
 
 jobs:
   verify-release:
@@ -202,8 +202,8 @@ jobs:
           3. Extract this package over the existing installation without replacing \`.env\`, \`storage/\`, or \`public/storage\`.
           4. Delete any paths listed in \`deleted-files.txt\`, if present.
           5. Run \`composer install --no-dev --prefer-dist --optimize-autoloader\` if \`composer_install_required\` is true in \`upgrade-manifest.json\`.
-          6. Run \`php artisan migrate --force\`.
-          7. Run \`php artisan optimize:clear\`, then rebuild production caches as needed.
+          6. Run \`php artisan migrate --force\` only if \`requires_migrations\` is true in \`upgrade-manifest.json\`.
+          7. If \`APP_VERSION\` is explicitly set in \`.env\`, update it to \`${RELEASE_TAG#v}\`. Run \`php artisan optimize:clear\`, then rebuild production caches as needed.
           8. Bring the application back with \`php artisan up\`.
           9. Smoke-test login, quiz management, student join, and PDF export.
           EOF

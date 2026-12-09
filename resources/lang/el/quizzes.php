@@ -7,6 +7,7 @@
 
 return [
     'index_title' => 'Προσωπική Συλλογή Quizzes',
+    'admin_index_title' => 'Διαχείριση Quizzes',
     'collection' => 'Συλλογή',
     'no_quizzes' => 'Δεν υπάρχουν διαθέσιμες Δοκιμασίες (Quizzes) αυτή τη στιγμή.',
     'title' => 'Τίτλος',

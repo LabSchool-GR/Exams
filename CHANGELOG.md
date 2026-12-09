@@ -26,6 +26,30 @@ The format is intentionally lightweight and release-friendly so entries can be r
 
 ## Unreleased
 
+## [v2.3.0] - 2026-12-09
+
+### Added
+
+- Save a question and immediately open a blank form for the next one. Standard saving still returns to the list.
+- Return to the top of long management pages with a single button.
+
+### Changed
+
+- Refresh the LabSchool Exams logo, favicon, and colors, with more consistent headings, spacing, and dashboard layout.
+- Improve the question editor with clearer labels and explicit Yes/No choices for marking correct answers.
+- Label the administrator's quiz collection separately from the teacher's personal collection.
+
+### Fixed
+
+- Use clear pass/fail wording for the overall exam result in PDFs, without changing how individual answers are evaluated.
+- Respect reduced-motion preferences in the basic quiz template without changing the countdown.
+- Report the correct dimensions for the default social preview image.
+
+### Upgrade Notes
+
+- The incremental package upgrades v2.2.2 to v2.3.0. No new database migrations or dependency installation are required.
+- If an installation explicitly defines `APP_VERSION` in `.env`, set it to `2.3.0` before rebuilding configuration caches.
+
 ## [v2.2.2] - 2026-12-08
 
 ### Fixed
