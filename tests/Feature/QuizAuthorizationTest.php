@@ -68,9 +68,12 @@ it('shows every personal quiz with its creator to administrators', function () {
     ]);
     $adminQuiz->save();
 
-    $this->actingAs($admin)
+    $response = $this->actingAs($admin)
         ->get(route('quizzes.index'))
         ->assertOk()
+        ->assertSee(__('quizzes.admin_index_title'))
+        ->assertDontSee(__('quizzes.index_title'))
+        ->assertDontSee(__('navigation.my_quizzes'))
         ->assertSee(__('dashboard.all_quizzes_collection'))
         ->assertSee(__('dashboard.all_quizzes_collection_intro'))
         ->assertSee($teacherQuiz->title)
@@ -78,6 +81,8 @@ it('shows every personal quiz with its creator to administrators', function () {
         ->assertSee(__('quizzes.creator_label'))
         ->assertSee($teacher->name)
         ->assertSee(__('quizzes.creator_you'));
+
+    expect(substr_count($response->getContent(), 'data-back-to-top'))->toBe(1);
 });
 
 it('keeps the personal quiz list private and creator metadata hidden from teachers', function () {
@@ -94,6 +99,9 @@ it('keeps the personal quiz list private and creator metadata hidden from teache
         ->get(route('quizzes.index'))
         ->assertOk()
         ->assertSee(__('dashboard.my_active_quizzes'))
+        ->assertSee(__('quizzes.index_title'))
+        ->assertSee(__('navigation.my_quizzes'))
+        ->assertDontSee(__('quizzes.admin_index_title'))
         ->assertSee($ownQuiz->title)
         ->assertDontSee($otherQuiz->title)
         ->assertDontSee(__('quizzes.creator_label'));

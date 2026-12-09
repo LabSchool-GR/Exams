@@ -12,7 +12,7 @@
     <link href="{{ asset('vendor/fontawesome/css/all.min.css') }}" rel="stylesheet">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    @include('layouts.partials.brand-icon')
 
     {{-- Shared asset bundle --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -23,7 +23,7 @@
     <nav class="navbar app-navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold d-flex align-items-center" href="{{ route('dashboard') }}">
-                <i class="fas fa-graduation-cap text-primary me-2"></i> {{ __('navigation.app_name') }}
+                <x-application-logo variant="wordmark" class="exams-navbar-logo" />
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain"
@@ -37,7 +37,7 @@
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('quizzes.index') ? 'active text-primary fw-semibold' : '' }}"
                                href="{{ route('quizzes.index') }}">
-                                <i class="fas fa-list-alt me-1"></i> {{ __('navigation.my_quizzes') }}
+                                <i class="fas fa-list-alt me-1"></i> {{ Auth::user()->isAdmin() ? __('quizzes.admin_index_title') : __('navigation.my_quizzes') }}
                             </a>
                         </li>
                         <li class="nav-item">
@@ -140,5 +140,12 @@
     </main>
 
     @include('layouts.partials.app_footer')
+
+    @auth
+        <button type="button" class="btn btn-primary app-back-to-top" data-back-to-top
+                aria-label="{{ __('navigation.back_to_top') }}" title="{{ __('navigation.back_to_top') }}" hidden>
+            <i class="fas fa-arrow-up" aria-hidden="true"></i>
+        </button>
+    @endauth
 </body>
 </html>

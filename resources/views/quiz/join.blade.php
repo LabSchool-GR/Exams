@@ -86,8 +86,9 @@
 
 <div class="container d-flex justify-content-center align-items-center min-vh-100">
     <div class="card card-glass shadow-lg w-100" style="max-width: 600px;">
-        <h2 class="text-center text-primary fw-bold fade-in" style="animation-delay: 0.5s;">
-            <i class="fas fa-graduation-cap me-2"></i> {{ __('join.app_title') }}
+        <x-application-logo variant="wordmark" class="exams-join-logo mx-auto mb-3" />
+        <h2 class="exams-page-title text-center text-primary fw-bold fade-in" style="animation-delay: 0.5s;">
+            {{ __('join.app_title') }}
         </h2>
 
         <p class="mt-3 text-muted text-center typing-text" data-typing-text="{{ __('join.description') }}" data-typing-start-delay="1500" data-typing-delay="50" data-typing-reveal-target="teacher-link" data-typing-reveal-delay="25000"></p>

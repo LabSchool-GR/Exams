@@ -5,11 +5,11 @@
 :root {
     --quiz-bg: #edf3f7;
     --quiz-paper: rgba(255, 255, 255, 0.94);
-    --quiz-ink: #17324d;
+    --quiz-ink: var(--exams-navy);
     --quiz-muted: #5e7389;
-    --quiz-accent: #1f7a8c;
-    --quiz-accent-soft: rgba(31, 122, 140, 0.12);
-    --quiz-border: rgba(23, 50, 77, 0.12);
+    --quiz-accent: var(--exams-primary);
+    --quiz-accent-soft: rgba(var(--exams-primary-rgb), 0.12);
+    --quiz-border: rgba(var(--exams-navy-rgb), 0.12);
     --quiz-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
     --quiz-success: #177245;
     --quiz-success-soft: rgba(23, 114, 69, 0.12);
@@ -110,7 +110,7 @@ body {
     padding: 0.55rem 0.95rem;
     border-radius: 999px;
     background: #ffffff;
-    border: 1px solid rgba(23, 50, 77, 0.08);
+    border: 1px solid rgba(var(--exams-navy-rgb), 0.08);
     color: var(--quiz-muted);
     font-size: 0.93rem;
     box-shadow: 0 8px 16px rgba(15, 23, 42, 0.04);
@@ -145,9 +145,9 @@ body {
 }
 
 .status-pill.learning {
-    background: rgba(31, 122, 140, 0.1);
+    background: rgba(var(--exams-primary-rgb), 0.1);
     color: var(--quiz-accent);
-    border: 1px solid rgba(31, 122, 140, 0.16);
+    border: 1px solid rgba(var(--exams-primary-rgb), 0.16);
 }
 
 .metrics-panel {
@@ -156,7 +156,7 @@ body {
     margin-top: 1.5rem;
     border-radius: 1.2rem;
     background: #ffffff;
-    border: 1px solid rgba(23, 50, 77, 0.08);
+    border: 1px solid rgba(var(--exams-navy-rgb), 0.08);
     box-shadow: 0 15px 35px rgba(15, 23, 42, 0.05);
     overflow: hidden;
 }
@@ -167,7 +167,7 @@ body {
 }
 
 .metric-item + .metric-item {
-    border-top: 1px solid rgba(23, 50, 77, 0.08);
+    border-top: 1px solid rgba(var(--exams-navy-rgb), 0.08);
 }
 
 .metric-label {
@@ -249,23 +249,23 @@ body {
 }
 
 .btn-primary-soft {
-    background: linear-gradient(135deg, #1f7a8c, #2a9d8f);
+    background: linear-gradient(135deg, var(--exams-primary-deep), var(--exams-primary));
     color: #fff;
     border: 0;
-    box-shadow: 0 18px 30px rgba(31, 122, 140, 0.22);
+    box-shadow: 0 18px 30px rgba(var(--exams-primary-rgb), 0.22);
 }
 
 .btn-primary-soft:hover,
 .btn-primary-soft:focus {
     color: #fff;
     transform: translateY(-2px);
-    box-shadow: 0 22px 36px rgba(31, 122, 140, 0.3);
+    box-shadow: 0 22px 36px rgba(var(--exams-primary-rgb), 0.3);
 }
 
 .btn-outline-soft {
     background: rgba(255, 255, 255, 0.62);
     color: var(--quiz-ink);
-    border: 1px solid rgba(23, 50, 77, 0.14);
+    border: 1px solid rgba(var(--exams-navy-rgb), 0.14);
 }
 
 .btn-outline-soft:hover {
@@ -285,15 +285,15 @@ body {
 
 .btn-disabled-soft {
     background: linear-gradient(180deg, rgba(246, 248, 250, 0.96), rgba(237, 242, 247, 0.96));
-    color: rgba(23, 50, 77, 0.58);
-    border: 1px solid rgba(23, 50, 77, 0.14);
+    color: rgba(var(--exams-navy-rgb), 0.58);
+    border: 1px solid rgba(var(--exams-navy-rgb), 0.14);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
     cursor: not-allowed;
     opacity: 1;
 }
 
 .btn-disabled-soft i {
-    color: rgba(23, 50, 77, 0.46);
+    color: rgba(var(--exams-navy-rgb), 0.46);
 }
 
 @media (min-width: 640px) {
@@ -303,7 +303,7 @@ body {
 
     .metric-item + .metric-item {
         border-top: 0;
-        border-left: 1px solid rgba(23, 50, 77, 0.08);
+        border-left: 1px solid rgba(var(--exams-navy-rgb), 0.08);
     }
 }
 

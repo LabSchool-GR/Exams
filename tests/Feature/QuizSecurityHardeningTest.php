@@ -111,6 +111,8 @@ it('renders public quiz metadata for messaging link previews', function () {
         ->assertSee('<meta property="og:description" content="A short description for social previews.">', false)
         ->assertSee('<meta property="og:url" content="'.e($publicUrl).'">', false)
         ->assertSee('<meta property="og:image" content="'.asset('storage/quizzes_images/preview-metadata.png').'">', false)
+        ->assertDontSee('<meta property="og:image:width"', false)
+        ->assertDontSee('<meta property="og:image:height"', false)
         ->assertSee('<meta name="twitter:card" content="summary_large_image">', false);
 
     $this->flushHeaders()

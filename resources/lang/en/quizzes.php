@@ -7,6 +7,7 @@
 
 return [
     'index_title' => 'My Quiz Collection',
+    'admin_index_title' => 'Quiz Management',
     'collection' => 'Collection',
     'no_quizzes' => 'There are no available quizzes at the moment.',
     'title' => 'Title',

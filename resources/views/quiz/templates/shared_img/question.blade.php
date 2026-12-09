@@ -5,11 +5,11 @@
 :root {
     --quiz-bg: #edf3f7;
     --quiz-paper: rgba(255, 255, 255, 0.95);
-    --quiz-ink: #17324d;
+    --quiz-ink: var(--exams-navy);
     --quiz-muted: #5e7389;
-    --quiz-accent: #1f7a8c;
-    --quiz-accent-soft: rgba(31, 122, 140, 0.12);
-    --quiz-border: rgba(23, 50, 77, 0.12);
+    --quiz-accent: var(--exams-primary);
+    --quiz-accent-soft: rgba(var(--exams-primary-rgb), 0.12);
+    --quiz-border: rgba(var(--exams-navy-rgb), 0.12);
     --quiz-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
     --quiz-success: #177245;
     --quiz-warning: #b7791f;
@@ -141,7 +141,7 @@ body {
     padding: 0.55rem;
     border-radius: 0.95rem;
     background: #ffffff;
-    border: 1px solid rgba(23, 50, 77, 0.05);
+    border: 1px solid rgba(var(--exams-navy-rgb), 0.05);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.7),
         0 12px 28px rgba(15, 23, 42, 0.06);
@@ -169,7 +169,7 @@ body {
     width: 100%;
     padding: 0.85rem 1rem;
     border-radius: 1rem;
-    border: 1px solid rgba(23, 50, 77, 0.1);
+    border: 1px solid rgba(var(--exams-navy-rgb), 0.1);
     background: #ffffff;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.02);
     transition:
@@ -182,14 +182,14 @@ body {
 
 .answer-option:hover {
     transform: translateY(-2px);
-    border-color: rgba(31, 122, 140, 0.4);
-    box-shadow: 0 12px 24px rgba(31, 122, 140, 0.08);
+    border-color: rgba(var(--exams-primary-rgb), 0.4);
+    box-shadow: 0 12px 24px rgba(var(--exams-primary-rgb), 0.08);
 }
 
 .answer-option:has(input:checked) {
     background: #f0f7f9;
     border-color: var(--quiz-accent);
-    box-shadow: 0 8px 20px rgba(31, 122, 140, 0.15);
+    box-shadow: 0 8px 20px rgba(var(--exams-primary-rgb), 0.15);
 }
 
 .answer-input {
@@ -216,7 +216,7 @@ body {
     padding: 0.65rem 0.8rem;
     border-radius: 0.95rem;
     background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(23, 50, 77, 0.08);
+    border: 1px solid rgba(var(--exams-navy-rgb), 0.08);
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -284,16 +284,16 @@ body {
 }
 
 .btn-submit {
-    background: linear-gradient(135deg, #1f7a8c, #2a9d8f);
+    background: linear-gradient(135deg, var(--exams-primary-deep), var(--exams-primary));
     color: #fff;
-    box-shadow: 0 18px 30px rgba(31, 122, 140, 0.22);
+    box-shadow: 0 18px 30px rgba(var(--exams-primary-rgb), 0.22);
 }
 
 .btn-submit:hover,
 .btn-submit:focus {
     color: #fff;
     transform: translateY(-2px);
-    box-shadow: 0 22px 36px rgba(31, 122, 140, 0.3);
+    box-shadow: 0 22px 36px rgba(var(--exams-primary-rgb), 0.3);
 }
 
 .btn-submit.btn-success {
@@ -319,11 +319,11 @@ body {
 .progress {
     height: 0.8rem;
     border-radius: 999px;
-    background: rgba(23, 50, 77, 0.08);
+    background: rgba(var(--exams-navy-rgb), 0.08);
 }
 
 .progress-bar {
-    background: linear-gradient(90deg, #1f7a8c, #2a9d8f);
+    background: linear-gradient(90deg, var(--exams-primary-deep), var(--exams-primary));
 }
 
 .progress-bar--danger {

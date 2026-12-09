@@ -56,16 +56,16 @@ It excludes:
 
 Starting with `v2.1.0`, the workflow also publishes an incremental package for the configured upgrade base tag.
 
-For the current `v2.2.2` release, that path is:
+For the `v2.3.0` release, that path is:
 
 ```text
-v2.2.1 -> v2.2.2
+v2.2.2 -> v2.3.0
 ```
 
 The package is named:
 
 ```text
-labschool-exams-v2.2.1-to-v2.2.2-upgrade.zip
+labschool-exams-v2.2.2-to-v2.3.0-upgrade.zip
 ```
 
 See [upgrade-packages.md](upgrade-packages.md) for the package contents and operator steps.

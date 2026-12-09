@@ -19,17 +19,18 @@
 
     $metaUrl = $seoUrl ?? request()->fullUrl();
     $metaType = $seoType ?? 'website';
-    $metaImage = $seoImage ?? ($sectionImage !== '' ? $sectionImage : asset('images/og-exams.png'));
+    $defaultMetaImage = asset('images/og-exams.png');
+    $metaImage = $seoImage ?? ($sectionImage !== '' ? $sectionImage : $defaultMetaImage);
     $metaImageAlt = $seoImageAlt ?? ($sectionImageAlt !== '' ? $sectionImageAlt : $siteName);
     $metaImageType = $seoImageType ?? 'image/png';
-    $metaImageWidth = $seoImageWidth ?? 1200;
-    $metaImageHeight = $seoImageHeight ?? 630;
+    $metaImageWidth = $seoImageWidth ?? ($metaImage === $defaultMetaImage ? 1536 : null);
+    $metaImageHeight = $seoImageHeight ?? ($metaImage === $defaultMetaImage ? 1024 : null);
     $metaRobots = $seoRobots ?? ($sectionRobots !== '' ? $sectionRobots : 'index, follow');
 @endphp
 
 <title>{{ $metaTitle }}</title>
 <meta name="description" content="{{ $metaDescription }}">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#092941">
 <meta name="robots" content="{{ $metaRobots }}">
 <link rel="canonical" href="{{ $metaUrl }}">
 
@@ -42,8 +43,12 @@
 <meta property="og:image" content="{{ $metaImage }}">
 <meta property="og:image:secure_url" content="{{ $metaImage }}">
 <meta property="og:image:type" content="{{ $metaImageType }}">
-<meta property="og:image:width" content="{{ $metaImageWidth }}">
-<meta property="og:image:height" content="{{ $metaImageHeight }}">
+@if ($metaImageWidth !== null)
+    <meta property="og:image:width" content="{{ $metaImageWidth }}">
+@endif
+@if ($metaImageHeight !== null)
+    <meta property="og:image:height" content="{{ $metaImageHeight }}">
+@endif
 <meta property="og:image:alt" content="{{ $metaImageAlt }}">
 
 <meta name="twitter:card" content="summary_large_image">

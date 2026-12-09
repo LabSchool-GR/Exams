@@ -8,11 +8,11 @@
 :root {
     --quiz-bg: #edf3f7;
     --quiz-paper: rgba(255, 255, 255, 0.94);
-    --quiz-ink: #17324d;
+    --quiz-ink: var(--exams-navy);
     --quiz-muted: #5e7389;
-    --quiz-accent: #1f7a8c;
-    --quiz-accent-soft: rgba(31, 122, 140, 0.12);
-    --quiz-border: rgba(23, 50, 77, 0.12);
+    --quiz-accent: var(--exams-primary);
+    --quiz-accent-soft: rgba(var(--exams-primary-rgb), 0.12);
+    --quiz-border: rgba(var(--exams-navy-rgb), 0.12);
     --quiz-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
 }
 
@@ -46,6 +46,7 @@ body {
 
 .exam-card {
     width: 100%;
+    min-width: 0;
     max-width: 760px;
     border-radius: 1.5rem;
     border: 1px solid rgba(255, 255, 255, 0.4);
@@ -61,13 +62,23 @@ body {
 
 .hero-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.95rem;
 }
 
 .hero-stack {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    gap: 0.8rem;
+    gap: clamp(0.9rem, 2.5vh, 1.4rem);
+}
+
+.start-intro-heading {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .intro-media {
@@ -99,7 +110,7 @@ body {
 }
 
 .app-title {
-    margin: 0.1rem auto 0;
+    margin: 0;
     max-width: 20ch;
     font-size: clamp(1.28rem, 1.08rem + 0.7vw, 1.8rem);
     font-weight: 700;
@@ -108,7 +119,7 @@ body {
 }
 
 .helper-line {
-    margin: 0.2rem 0 0;
+    margin: 0;
     color: var(--quiz-muted);
     font-size: 0.93rem;
 }
@@ -124,11 +135,12 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    margin-top: 0.1rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     padding: 0.62rem 0.92rem;
     border-radius: 2rem;
     background: #ffffff;
-    border: 1px solid rgba(31, 122, 140, 0.15);
+    border: 1px solid rgba(var(--exams-primary-rgb), 0.15);
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
@@ -137,7 +149,7 @@ body {
 }
 
 .countdown-wrap {
-    margin-top: 0.05rem;
+    margin-block: 0.5rem;
 }
 
 .countdown-stage {
@@ -155,8 +167,8 @@ body {
     border-radius: 50%;
     background: #ffffff;
     box-shadow:
-        inset 0 4px 10px rgba(31, 122, 140, 0.05),
-        0 15px 35px rgba(31, 122, 140, 0.12),
+        inset 0 4px 10px rgba(var(--exams-primary-rgb), 0.05),
+        0 15px 35px rgba(var(--exams-primary-rgb), 0.12),
         0 0 0 6px rgba(255, 255, 255, 0.6);
 }
 
@@ -165,7 +177,7 @@ body {
     position: absolute;
     inset: -16px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(31, 122, 140, 0.12), rgba(31, 122, 140, 0));
+    background: radial-gradient(circle, rgba(var(--exams-primary-rgb), 0.12), rgba(var(--exams-primary-rgb), 0));
     z-index: -1;
 }
 
@@ -184,7 +196,7 @@ body {
 }
 
 .countdown-ring__track {
-    stroke: rgba(31, 122, 140, 0.14);
+    stroke: rgba(var(--exams-primary-rgb), 0.14);
 }
 
 .countdown-ring__progress {
@@ -216,16 +228,14 @@ body {
 }
 
 .ready-line {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
+    width: min(100%, 38ch);
     margin: 0;
-    padding: 0.32rem 0;
     color: var(--quiz-muted);
     font-size: 0.9rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
     animation: pulseReady 1.8s ease-in-out infinite;
-    white-space: nowrap;
 }
 
 @keyframes pulseReady {
@@ -258,18 +268,9 @@ body {
         max-height: 160px;
     }
 
-    .app-title {
-        margin-top: 0.45rem;
-        margin-bottom: 0.2rem;
-    }
-
     .helper-line,
     .ready-line {
         font-size: 0.89rem;
-    }
-
-    .countdown-wrap {
-        margin-top: 0.4rem;
     }
 
     .countdown-orb {
@@ -330,11 +331,6 @@ body {
         font-size: 1.55rem;
     }
 
-    .ready-line {
-        white-space: normal;
-        max-width: 26ch;
-    }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -368,16 +364,19 @@ body {
                     @endif
 
                     <div class="eyebrow fade-in" style="animation-delay: 0.2s;">
+                        <x-application-logo alt="" />
                         <span>{{ __('join.app_title') }}</span>
                     </div>
 
-                    <p class="helper-line fade-in" style="animation-delay: 0.5s;">
-                        {{ __('join.for_quiz') }}
-                    </p>
+                    <div class="start-intro-heading">
+                        <p class="helper-line fade-in" style="animation-delay: 0.5s;">
+                            {{ __('join.for_quiz') }}
+                        </p>
 
-                    <h1 class="app-title fade-in" style="animation-delay: 0.35s;">
-                        {{ $quiz->title }}
-                    </h1>
+                        <h1 class="app-title fade-in" style="animation-delay: 0.35s;">
+                            {{ $quiz->title }}
+                        </h1>
+                    </div>
 
                     <div class="student-pill fade-in" style="animation-delay: 0.65s;">
                         <span>{{ __('join.student') }} <strong>{{ session('student_name') }}</strong></span>
@@ -392,8 +391,8 @@ body {
                                 <svg class="countdown-ring" viewBox="0 0 100 100">
                                     <defs>
                                         <linearGradient id="countdownGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#1f7a8c"></stop>
-                                            <stop offset="100%" stop-color="#4285f4"></stop>
+                                            <stop offset="0%" style="stop-color: var(--exams-primary)"></stop>
+                                            <stop offset="100%" style="stop-color: var(--exams-blue)"></stop>
                                         </linearGradient>
                                     </defs>
                                     <circle class="countdown-ring__track" cx="50" cy="50" r="42"></circle>

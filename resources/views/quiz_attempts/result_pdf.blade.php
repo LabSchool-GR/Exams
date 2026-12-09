@@ -360,8 +360,8 @@
                             <td class="meta-value">{{ $attempt->id }}</td>
                         </tr>
                         <tr class="meta-row">
-                            <td class="meta-label">{{ __('pdfexp.evaluation') }}</td>
-                            <td class="meta-value">{{ $passed ? __('pdfexp.correct') : __('pdfexp.incorrect') }}</td>
+                            <td class="meta-label">{{ __('pdfexp.exam_result') }}</td>
+                            <td class="meta-value">{{ $passed ? __('pdfexp.exam_passed') : __('pdfexp.exam_failed') }}</td>
                         </tr>
                     </table>
                 </div>

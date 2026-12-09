@@ -82,7 +82,7 @@ test('modern image template uses a compact answer grid for short answers', funct
     expect($html)
         ->toContain('data-answer-layout="compact"')
         ->toContain('image-answer-list--compact')
-        ->toContain('--modern-accent: #176b70')
+        ->toContain('--modern-accent: var(--exams-primary)')
         ->toContain('clip: rect(0, 0, 0, 0)')
         ->toContain('clip-path: inset(50%)')
         ->toContain('role="status" aria-live="polite" aria-atomic="true"')
@@ -157,7 +157,7 @@ test('default image template does not receive modern theme markup', function () 
 
     expect($html)
         ->not->toContain('data-answer-layout')
-        ->not->toContain('--modern-accent: #176b70')
+        ->not->toContain('--modern-accent:')
         ->not->toContain(__('join.template_media_notice'));
 });
 
@@ -257,7 +257,7 @@ test('all modern image participant screens render with the shared visual theme',
         'remainingAttempts' => 0,
         'isLearningModeResult' => false,
     ])->render();
-    $defaultResultHtml = view('quiz.templates.default_img.result', [
+    $guestResultData = [
         'quiz' => $quiz,
         'attempt' => $attempt,
         'totalQuestions' => 4,
@@ -265,6 +265,12 @@ test('all modern image participant screens render with the shared visual theme',
         'scorePercentage' => 75.0,
         'remainingAttempts' => 0,
         'isLearningModeResult' => false,
+    ];
+    $defaultResultHtml = view('quiz.templates.default_img.result', $guestResultData)->render();
+    $plainFailedResultHtml = view('quiz.templates.default.result', [
+        ...$guestResultData,
+        'correctCount' => 0,
+        'scorePercentage' => 0.0,
     ])->render();
     $defaultStudentHtml = view('quiz.templates.default_img.student', compact('quiz'))->render();
     $failedResultHtml = view('quiz.templates.modern_img.result', [
@@ -294,7 +300,8 @@ test('all modern image participant screens render with the shared visual theme',
     foreach ([$studentHtml, $startHtml, $resultHtml] as $html) {
         expect($html)
             ->toContain('<!DOCTYPE html>')
-            ->toContain('--modern-accent: #176b70')
+            ->toContain('--modern-accent: var(--exams-primary)')
+            ->toContain(asset('images/logo-exams-mark.png'))
             ->toContain("url('".asset('storage/quiz-images/modern-cover.jpg')."')");
     }
 
@@ -312,6 +319,10 @@ test('all modern image participant screens render with the shared visual theme',
     expect($defaultResultHtml)
         ->not->toContain('class="identity-chip"')
         ->not->toContain(__('join.retry_quiz'));
+
+    expect($plainFailedResultHtml)
+        ->not->toContain('class="identity-chip"')
+        ->toContain(__('join.retry_quiz'));
 
     expect($defaultStudentHtml)
         ->toContain("background-image: url('".asset('storage/quiz-images/modern-cover.jpg')."')");

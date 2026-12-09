@@ -342,9 +342,7 @@ function initQuestionTemplateEditors() {
             rows.forEach((row, index) => {
                 const idInput = row.querySelector('input[type="hidden"][name*="[id]"]') ?? row.querySelector('[data-answer-id]');
                 const textInput = row.querySelector('input[type="text"]');
-                const hiddenCorrectInput = row.querySelector('input[type="hidden"][name*="[is_correct]"]') ?? row.querySelector('[data-answer-correct-hidden]');
-                const checkboxInput = row.querySelector('input[type="checkbox"]');
-                const checkboxLabel = row.querySelector('label.form-check-label');
+                const textLabel = row.querySelector('[data-answer-text-label]');
 
                 if (idInput) {
                     idInput.name = `answers[${index}][id]`;
@@ -352,20 +350,13 @@ function initQuestionTemplateEditors() {
 
                 if (textInput) {
                     textInput.name = `answers[${index}][text]`;
+                    textInput.id = `answer_text_${index}`;
+                    textLabel?.setAttribute('for', textInput.id);
                 }
 
-                if (hiddenCorrectInput) {
-                    hiddenCorrectInput.name = `answers[${index}][is_correct]`;
-                }
-
-                if (checkboxInput) {
-                    checkboxInput.name = `answers[${index}][is_correct]`;
-                    checkboxInput.id = `answer_correct_${index}`;
-                }
-
-                if (checkboxLabel) {
-                    checkboxLabel.htmlFor = `answer_correct_${index}`;
-                }
+                row.querySelectorAll('[data-answer-correct]').forEach((input) => {
+                    input.name = `answers[${index}][is_correct]`;
+                });
             });
 
             if (addButton && maxAnswers !== null) {
@@ -1669,7 +1660,33 @@ function initQuizDisplayController() {
     });
 }
 
+function initBackToTop() {
+    const button = document.querySelector('[data-back-to-top]');
+    if (!button) {
+        return;
+    }
+
+    const updateVisibility = () => {
+        const hidden = window.scrollY < Math.max(320, window.innerHeight / 2);
+        if (button.hidden !== hidden) {
+            button.hidden = hidden;
+        }
+    };
+
+    button.addEventListener('click', () => {
+        document.querySelector('.app-navbar .navbar-brand')?.focus({ preventScroll: true });
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+    });
+
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility);
+    window.addEventListener('pageshow', updateVisibility);
+    updateVisibility();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    initBackToTop();
     initQuizParticipantDisclaimer();
     initToasts();
     initConfirmSubmit();

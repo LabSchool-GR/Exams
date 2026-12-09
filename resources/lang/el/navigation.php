@@ -7,6 +7,7 @@
 
 return [
     'app_name' => 'LabSchool Exams',
+    'back_to_top' => 'Επιστροφή στην κορυφή',
     'dashboard' => 'Αρχική Σελίδα',
     'create_quiz' => 'Δημιουργία Quiz',
     'my_quizzes' => 'Προσωπική Συλλογή Quizzes',

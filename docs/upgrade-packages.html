@@ -45,17 +45,17 @@
                 <h2 data-i18n="whatTitle">What the upgrade system provides</h2>
                 <p data-i18n="whatText">LabSchool Exams releases can provide two package types. The full package is used for a fresh installation or full application replacement. The incremental upgrade package is smaller and is used only when the installed version matches the supported starting version.</p>
                 <div class="callout">
-                    <p data-i18n="firstPath">The current supported incremental path is v2.2.1 to v2.2.2.</p>
+                    <p data-i18n="firstPath">The current supported incremental path is v2.2.2 to v2.3.0.</p>
                 </div>
             </article>
 
             <article class="panel">
-                <h2 data-i18n="packagesTitle">Packages in a v2.2.2 release</h2>
-                <p data-i18n="packagesIntro">For v2.2.2, the release workflow publishes these files.</p>
-                <pre class="code-block"><code>labschool-exams-v2.2.2-full.zip
-labschool-exams-v2.2.2-full.zip.sha256
-labschool-exams-v2.2.1-to-v2.2.2-upgrade.zip
-labschool-exams-v2.2.1-to-v2.2.2-upgrade.zip.sha256
+                <h2 data-i18n="packagesTitle">Packages in the v2.3.0 release</h2>
+                <p data-i18n="packagesIntro">For v2.3.0, the release workflow publishes these files.</p>
+                <pre class="code-block"><code>labschool-exams-v2.3.0-full.zip
+labschool-exams-v2.3.0-full.zip.sha256
+labschool-exams-v2.2.2-to-v2.3.0-upgrade.zip
+labschool-exams-v2.2.2-to-v2.3.0-upgrade.zip.sha256
 update.json</code></pre>
                 <ul>
                     <li data-i18n="packageFull">Use the full package when you install from scratch or when no matching incremental package exists.</li>
@@ -84,7 +84,7 @@ update.json</code></pre>
                 <p data-i18n="beforeIntro">Treat every upgrade like a short maintenance procedure. Do not start by copying files. First confirm the version, take backups, and make sure you can return to the previous state if something unexpected happens.</p>
                 <ol>
                     <li data-i18n="beforeVersion">Check the installed application version from the footer, the Update Center, <code>APP_VERSION</code>, or the packaged <code>VERSION</code> file.</li>
-                    <li data-i18n="beforeMatch">Confirm that the upgrade package starts from that exact version. For example, use <code>v2.2.1-to-v2.2.2</code> only on an installed <code>v2.2.1</code> instance.</li>
+                    <li data-i18n="beforeMatch">Confirm that the upgrade package starts from that exact version. Use <code>v2.2.2-to-v2.3.0</code> only on an installed <code>v2.2.2</code> instance.</li>
                     <li data-i18n="beforeBackupDb">Back up the database before changing files or running migrations.</li>
                     <li data-i18n="beforeBackupFiles">Back up the application files, especially <code>.env</code>, <code>storage/</code>, and <code>public/storage</code>.</li>
                     <li data-i18n="beforeWindow">Choose a quiet time window, because users should not be taking quizzes while the update is being applied.</li>
@@ -108,9 +108,9 @@ update.json</code></pre>
                 <p data-i18n="stepFourText">Open <code>upgrade-manifest.json</code>. Run Composer only when <code>composer_install_required</code> is true.</p>
                 <pre class="code-block"><code>composer install --no-dev --prefer-dist --optimize-autoloader</code></pre>
 
-                <h3 data-i18n="stepFiveTitle">5. Run migrations and rebuild caches</h3>
-                <pre class="code-block"><code>php artisan migrate --force
-php artisan optimize:clear
+                <h3 data-i18n="stepFiveTitle">5. Check migrations, update the version, and rebuild caches</h3>
+                <p data-i18n="stepFiveText">Run <code>php artisan migrate --force</code> only when <code>requires_migrations</code> is true. The v2.2.2 to v2.3.0 package needs neither Composer nor migrations. If <code>APP_VERSION</code> is set in <code>.env</code>, update it to <code>2.3.0</code> before rebuilding caches.</p>
+                <pre class="code-block"><code>php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache</code></pre>
@@ -163,9 +163,9 @@ php artisan view:cache</code></pre>
                     verifyButton: "Verification",
                     whatTitle: "What the upgrade system provides",
                     whatText: "LabSchool Exams releases can provide two package types. The full package is used for a fresh installation or full application replacement. The incremental upgrade package is smaller and is used only when the installed version matches the supported starting version.",
-                    firstPath: "The current supported incremental path is v2.2.1 to v2.2.2.",
-                    packagesTitle: "Packages in a v2.2.2 release",
-                    packagesIntro: "For v2.2.2, the release workflow publishes these files.",
+                    firstPath: "The current supported incremental path is v2.2.2 to v2.3.0.",
+                    packagesTitle: "Packages in the v2.3.0 release",
+                    packagesIntro: "For v2.3.0, the release workflow publishes these files.",
                     packageFull: "Use the full package when you install from scratch or when no matching incremental package exists.",
                     packageUpgrade: "Use the upgrade package only when the currently installed version is exactly the package from_version.",
                     packageHash: "Use the SHA-256 checksum file to confirm that the downloaded package was not corrupted.",
@@ -180,7 +180,7 @@ php artisan view:cache</code></pre>
                     beforeTitle: "A. Before upgrading",
                     beforeIntro: "Treat every upgrade like a short maintenance procedure. Do not start by copying files. First confirm the version, take backups, and make sure you can return to the previous state if something unexpected happens.",
                     beforeVersion: "Check the installed application version from the footer, the Update Center, APP_VERSION, or the packaged VERSION file.",
-                    beforeMatch: "Confirm that the upgrade package starts from that exact version. For example, use v2.2.1-to-v2.2.2 only on an installed v2.2.1 instance.",
+                    beforeMatch: "Confirm that the upgrade package starts from that exact version. Use v2.2.2-to-v2.3.0 only on an installed v2.2.2 instance.",
                     beforeBackupDb: "Back up the database before changing files or running migrations.",
                     beforeBackupFiles: "Back up the application files, especially .env, storage/, and public/storage.",
                     beforeWindow: "Choose a quiet time window, because users should not be taking quizzes while the update is being applied.",
@@ -193,7 +193,8 @@ php artisan view:cache</code></pre>
                     stepThreeText: "Open deleted-files.txt. If it lists paths, remove those old files from the installed application. If it is empty, there is nothing to remove.",
                     stepFourTitle: "4. Check whether Composer is required",
                     stepFourText: "Open upgrade-manifest.json. Run Composer only when composer_install_required is true.",
-                    stepFiveTitle: "5. Run migrations and rebuild caches",
+                    stepFiveTitle: "5. Check migrations, update the version, and rebuild caches",
+                    stepFiveText: "Run php artisan migrate --force only when requires_migrations is true. The v2.2.2 to v2.3.0 package needs neither Composer nor migrations. If APP_VERSION is set in .env, update it to 2.3.0 before rebuilding caches.",
                     stepSixTitle: "6. Bring the application back online",
                     fullTitle: "C. When to use the full package",
                     fullText: "Use the full package when you are making a fresh installation, when your installed version does not match an incremental package, or when you intentionally want to replace the application code as a whole. Keep local files such as .env, storage/, and public/storage safe.",
@@ -221,9 +222,9 @@ php artisan view:cache</code></pre>
                     verifyButton: "Έλεγχος",
                     whatTitle: "Τι προσφέρει το σύστημα αναβάθμισης;",
                     whatText: "Οι εκδόσεις του LabSchool Exams μπορούν να παρέχουν δύο τύπους πακέτων. Το πλήρες πακέτο χρησιμοποιείται για νέα εγκατάσταση ή πλήρη αντικατάσταση της εφαρμογής. Το incremental πακέτο είναι μικρότερο και χρησιμοποιείται μόνο όταν η εγκατεστημένη έκδοση ταιριάζει με την υποστηριζόμενη αρχική έκδοση.",
-                    firstPath: "Η τρέχουσα υποστηριζόμενη incremental διαδρομή είναι από v2.2.1 σε v2.2.2.",
-                    packagesTitle: "Πακέτα σε έκδοση v2.2.2",
-                    packagesIntro: "Για την v2.2.2, το release workflow δημοσιεύει τα παρακάτω αρχεία.",
+                    firstPath: "Η τρέχουσα υποστηριζόμενη διαδρομή αναβάθμισης είναι από v2.2.2 σε v2.3.0.",
+                    packagesTitle: "Πακέτα στην έκδοση v2.3.0",
+                    packagesIntro: "Για τη v2.3.0, το release workflow δημοσιεύει τα παρακάτω αρχεία.",
                     packageFull: "Χρησιμοποιήστε το πλήρες πακέτο όταν εγκαθιστάτε από την αρχή ή όταν δεν υπάρχει incremental πακέτο που να ταιριάζει.",
                     packageUpgrade: "Χρησιμοποιήστε το πακέτο αναβάθμισης μόνο όταν η τρέχουσα εγκατεστημένη έκδοση είναι ακριβώς το from_version του πακέτου.",
                     packageHash: "Χρησιμοποιήστε το SHA-256 checksum για να επιβεβαιώσετε ότι το αρχείο που κατεβάσατε δεν αλλοιώθηκε.",
@@ -238,7 +239,7 @@ php artisan view:cache</code></pre>
                     beforeTitle: "Α. Πριν την αναβάθμιση",
                     beforeIntro: "Αντιμετωπίστε κάθε αναβάθμιση σαν σύντομη διαδικασία συντήρησης. Μην ξεκινάτε αντιγράφοντας αρχεία. Πρώτα επιβεβαιώστε την έκδοση, πάρτε αντίγραφα ασφαλείας και βεβαιωθείτε ότι μπορείτε να επιστρέψετε στην προηγούμενη κατάσταση αν συμβεί κάτι απρόβλεπτο.",
                     beforeVersion: "Ελέγξτε την εγκατεστημένη έκδοση από το footer, το Update Center, το APP_VERSION ή το αρχείο VERSION του πακέτου.",
-                    beforeMatch: "Επιβεβαιώστε ότι το πακέτο αναβάθμισης ξεκινά από αυτή ακριβώς την έκδοση. Για παράδειγμα, χρησιμοποιήστε v2.2.1-to-v2.2.2 μόνο σε εγκατάσταση v2.2.1.",
+                    beforeMatch: "Επιβεβαιώστε ότι το πακέτο αναβάθμισης ξεκινά από αυτή ακριβώς την έκδοση. Χρησιμοποιήστε το v2.2.2-to-v2.3.0 μόνο σε εγκατάσταση v2.2.2.",
                     beforeBackupDb: "Πάρτε αντίγραφο ασφαλείας της βάσης πριν αλλάξετε αρχεία ή τρέξετε migrations.",
                     beforeBackupFiles: "Πάρτε αντίγραφο ασφαλείας των αρχείων της εφαρμογής, ειδικά των .env, storage/ και public/storage.",
                     beforeWindow: "Επιλέξτε ήσυχο χρονικό παράθυρο, γιατί οι χρήστες δεν πρέπει να κάνουν δοκιμασίες ενώ εφαρμόζεται η ενημέρωση.",
@@ -251,7 +252,8 @@ php artisan view:cache</code></pre>
                     stepThreeText: "Ανοίξτε το deleted-files.txt. Αν περιέχει διαδρομές, αφαιρέστε αυτά τα παλιά αρχεία από την εγκατάσταση. Αν είναι κενό, δεν χρειάζεται διαγραφή.",
                     stepFourTitle: "4. Ελέγξτε αν χρειάζεται Composer",
                     stepFourText: "Ανοίξτε το upgrade-manifest.json. Τρέξτε Composer μόνο όταν το composer_install_required είναι true.",
-                    stepFiveTitle: "5. Τρέξτε migrations και ξαναχτίστε caches",
+                    stepFiveTitle: "5. Ελέγξτε τα migrations, ενημερώστε την έκδοση και ξαναχτίστε τις caches",
+                    stepFiveText: "Εκτελέστε php artisan migrate --force μόνο αν το requires_migrations είναι true. Το πακέτο v2.2.2 προς v2.3.0 δεν χρειάζεται Composer ή migrations. Αν υπάρχει APP_VERSION στο .env, ενημερώστε το σε 2.3.0 πριν ξαναχτίσετε τις caches.",
                     stepSixTitle: "6. Επαναφέρετε την εφαρμογή online",
                     fullTitle: "Γ. Πότε χρησιμοποιούμε το πλήρες πακέτο;",
                     fullText: "Χρησιμοποιήστε το πλήρες πακέτο όταν κάνετε νέα εγκατάσταση, όταν η εγκατεστημένη έκδοση δεν ταιριάζει με incremental πακέτο ή όταν θέλετε συνειδητά να αντικαταστήσετε συνολικά τον κώδικα της εφαρμογής. Κρατήστε ασφαλή τα τοπικά αρχεία όπως .env, storage/ και public/storage.",

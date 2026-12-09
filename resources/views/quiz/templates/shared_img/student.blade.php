@@ -5,11 +5,11 @@
 :root {
     --quiz-bg: #edf3f7;
     --quiz-paper: rgba(255, 255, 255, 0.94);
-    --quiz-ink: #17324d;
+    --quiz-ink: var(--exams-navy);
     --quiz-muted: #5e7389;
-    --quiz-accent: #1f7a8c;
-    --quiz-accent-soft: rgba(31, 122, 140, 0.12);
-    --quiz-border: rgba(23, 50, 77, 0.12);
+    --quiz-accent: var(--exams-primary);
+    --quiz-accent-soft: rgba(var(--exams-primary-rgb), 0.12);
+    --quiz-border: rgba(var(--exams-navy-rgb), 0.12);
     --quiz-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
 }
 
@@ -66,8 +66,8 @@ body {
     display: block;
     overflow: hidden;
     border-radius: 1rem;
-    border: 1px solid rgba(23, 50, 77, 0.08);
-    background: linear-gradient(160deg, rgba(31, 122, 140, 0.08), rgba(255, 255, 255, 0.96));
+    border: 1px solid rgba(var(--exams-navy-rgb), 0.08);
+    background: linear-gradient(160deg, rgba(var(--exams-primary-rgb), 0.08), rgba(255, 255, 255, 0.96));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
@@ -111,7 +111,7 @@ body {
     margin-top: 1rem;
     padding: 1rem;
     border-radius: 0.95rem;
-    border: 1px solid rgba(23, 50, 77, 0.08);
+    border: 1px solid rgba(var(--exams-navy-rgb), 0.08);
 }
 
 .description-box {
@@ -150,7 +150,7 @@ body {
 
 .input-shell {
     border-radius: 1rem;
-    border: 1px solid rgba(23, 50, 77, 0.12);
+    border: 1px solid rgba(var(--exams-navy-rgb), 0.12);
     background: rgba(255, 255, 255, 0.9);
     overflow: hidden;
     box-shadow: 0 16px 30px rgba(15, 23, 42, 0.08);
@@ -175,7 +175,7 @@ body {
 }
 
 .input-shell .btn {
-    background: rgba(23, 50, 77, 0.04);
+    background: rgba(var(--exams-navy-rgb), 0.04);
     color: var(--quiz-muted);
 }
 
@@ -185,10 +185,10 @@ body {
     border: 0;
     border-radius: 999px;
     padding: 0.82rem 1rem;
-    background: linear-gradient(135deg, #1f7a8c, #2a9d8f);
+    background: linear-gradient(135deg, var(--exams-primary-deep), var(--exams-primary));
     color: #fff;
     font-weight: 700;
-    box-shadow: 0 18px 30px rgba(31, 122, 140, 0.22);
+    box-shadow: 0 18px 30px rgba(var(--exams-primary-rgb), 0.22);
 }
 
 .btn-start:hover,
@@ -308,7 +308,7 @@ body {
 
                 <div>
                     <div class="eyebrow fade-in" style="animation-delay: 0.14s;">
-                        <i class="fas fa-graduation-cap"></i>
+                        <x-application-logo alt="" />
                         <span>{{ __('join.app_title') }}</span>
                     </div>
 

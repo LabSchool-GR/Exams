@@ -55,6 +55,10 @@
     @endisset
 
     <div class="dashboard-form-panel">
+        <h2 class="dashboard-section-card__eyebrow m-0">
+            <i class="fas fa-file-lines" aria-hidden="true"></i>
+            {{ __('quizzes_cards.question_section') }}
+        </h2>
         <div class="dashboard-form-group">
             <label for="text" class="dashboard-form-label">
                 <i class="fas fa-paragraph text-muted"></i>{{ __('quizzes_cards.question_text') }}
@@ -135,40 +139,20 @@
             @foreach($answerRows as $index => $answer)
                 <div class="dashboard-answer-row" data-answer-row>
                     <input type="hidden" name="answers[{{ $index }}][id]" value="{{ $answer['id'] ?? '' }}">
-                    <div class="row g-3 align-items-start">
-                        <div class="col-md-8">
-                            <label class="dashboard-form-label">{{ __('quizzes.answer_text') }}</label>
+                    <div class="row g-3 align-items-md-end">
+                        <div class="col-md-8 dashboard-form-group">
+                            <label for="answer_text_{{ $index }}" class="dashboard-form-label" data-answer-text-label>{{ __('quizzes.answer_text') }}</label>
                             <input
                                 type="text"
+                                id="answer_text_{{ $index }}"
                                 name="answers[{{ $index }}][text]"
                                 class="form-control dashboard-form-control"
                                 value="{{ $answer['text'] ?? '' }}"
                                 placeholder="{{ __('quizzes.enter_answer') }}"
                             >
                         </div>
-                        <div class="col-md-3">
-                            <span class="dashboard-form-label dashboard-form-label--placeholder" aria-hidden="true">
-                                {{ __('quizzes.answer_text') }}
-                            </span>
-                            <input type="hidden" name="answers[{{ $index }}][is_correct]" value="0">
-                            <div class="form-check dashboard-switch-card">
-                                <input
-                                    class="form-check-input"
-                                    type="checkbox"
-                                    name="answers[{{ $index }}][is_correct]"
-                                    value="1"
-                                    id="answer_correct_{{ $index }}"
-                                    {{ !empty($answer['is_correct']) ? 'checked' : '' }}
-                                >
-                                <label class="form-check-label" for="answer_correct_{{ $index }}">
-                                    {{ __('quizzes.is_correct') }}
-                                </label>
-                            </div>
-                        </div>
+                        @include('questions._answer_correctness', ['answerIndex' => $index, 'isCorrect' => !empty($answer['is_correct'])])
                         <div class="col-md-1">
-                            <span class="dashboard-form-label dashboard-form-label--placeholder" aria-hidden="true">
-                                {{ __('quizzes.answer_text') }}
-                            </span>
                             <div class="dashboard-answer-row__remove">
                                 <button type="button" class="dashboard-answer-row__delete" data-remove-answer-row>
                                     <i class="fas fa-trash-alt"></i>
@@ -186,34 +170,28 @@
             <i class="fas fa-arrow-left me-2"></i>{{ __('quizzes_cards.back') }}
         </a>
 
-        <button type="submit" class="btn dashboard-btn dashboard-btn--primary">
-            <i class="fas fa-save me-2"></i>{{ $submitLabel }}
-        </button>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn dashboard-btn dashboard-btn--primary">
+                <i class="fas fa-save me-2"></i>{{ $submitLabel }}
+            </button>
+
+            <button type="submit" name="after_save" value="new_question" class="btn dashboard-btn dashboard-btn--soft">
+                <i class="fas fa-plus me-2" aria-hidden="true"></i>{{ __('quizzes_cards.save_and_new_question') }}
+            </button>
+        </div>
     </div>
 </form>
 
 <template id="answer-row-template">
     <div class="dashboard-answer-row" data-answer-row>
         <input type="hidden" data-answer-id>
-        <div class="row g-3 align-items-start">
-            <div class="col-md-8">
-                <label class="dashboard-form-label">{{ __('quizzes.answer_text') }}</label>
+        <div class="row g-3 align-items-md-end">
+            <div class="col-md-8 dashboard-form-group">
+                <label class="dashboard-form-label" data-answer-text-label>{{ __('quizzes.answer_text') }}</label>
                 <input type="text" class="form-control dashboard-form-control" data-answer-text placeholder="{{ __('quizzes.enter_answer') }}">
             </div>
-            <div class="col-md-3">
-                <span class="dashboard-form-label dashboard-form-label--placeholder" aria-hidden="true">
-                    {{ __('quizzes.answer_text') }}
-                </span>
-                <input type="hidden" data-answer-correct-hidden value="0">
-                <div class="form-check dashboard-switch-card">
-                    <input class="form-check-input" type="checkbox" value="1" data-answer-correct>
-                    <label class="form-check-label">{{ __('quizzes.is_correct') }}</label>
-                </div>
-            </div>
+            @include('questions._answer_correctness', ['answerIndex' => null, 'isCorrect' => false])
             <div class="col-md-1">
-                <span class="dashboard-form-label dashboard-form-label--placeholder" aria-hidden="true">
-                    {{ __('quizzes.answer_text') }}
-                </span>
                 <div class="dashboard-answer-row__remove">
                     <button type="button" class="dashboard-answer-row__delete" data-remove-answer-row>
                         <i class="fas fa-trash-alt"></i>
