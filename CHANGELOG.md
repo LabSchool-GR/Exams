@@ -26,6 +26,17 @@ The format is intentionally lightweight and release-friendly so entries can be r
 
 ## Unreleased
 
+## [v2.3.1] - 2026-12-16
+
+### Security
+
+- Updated Laravel 12, Symfony 7.4 components, and affected HTTP, Markdown, spreadsheet, and supporting Composer dependencies.
+
+### Upgrade Notes
+
+- The incremental package upgrades v2.3.0 to v2.3.1 and does not add any database migration.
+- Run `composer install --no-dev --prefer-dist --optimize-autoloader` with the new lockfile when applying the incremental package. The full package includes the updated production dependencies.
+
 ## [v2.3.0] - 2026-12-09
 
 ### Added
